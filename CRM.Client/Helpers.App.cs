@@ -27,6 +27,16 @@ public static partial class Helpers
         return output;
     }
 
+    private static Dictionary<string, string> AppHeaders {
+        get {
+            Dictionary<string, string> output = new Dictionary<string, string>();
+
+            // Add any app-specific headers to send with the GetOrPost method.
+
+            return output;
+        }
+    }
+
     public static string ApplicationDomain {
         get {
             // Use this to return your custom domain name if needed for use in the ValidateRedirect method.

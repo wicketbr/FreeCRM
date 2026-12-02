@@ -24,6 +24,7 @@ using Radzen;
 using System.Collections;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
@@ -3084,6 +3085,17 @@ public static partial class Helpers
 
                     if (!String.IsNullOrWhiteSpace(Model.Fingerprint)) {
                         Http.DefaultRequestHeaders.Add("Fingerprint", Model.Fingerprint);
+                    }
+
+                    if (AppHeaders.Any()) {
+                        foreach (var item in AppHeaders) {
+                            // If the item was already in the header remove it and add this value.
+                            if (Http.DefaultRequestHeaders.Contains(item.Key)) {
+                                Http.DefaultRequestHeaders.Remove(item.Key);
+                            }
+
+                            Http.DefaultRequestHeaders.Add(item.Key, item.Value);
+                        }
                     }
                 }
 
