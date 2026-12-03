@@ -19,6 +19,7 @@ public partial interface IDataAccess
     IConfigurationHelper? ConfigurationHelper { get; }
     string ConnectionString(bool full = false);
     string ConnectionStringReport(string input);
+    Task<byte[]?> ConvertHtmlToPdf(string? html, string? pageFormat = "Letter", bool landscape = false);
     string CookiePrefix { get; }
     string CookieRead(string cookieName);
     void CookieWrite(string cookieName, string value, string cookieDomain = "");
@@ -386,6 +387,101 @@ public partial class DataAccess
                     }
                 }
             }
+        }
+
+        return output;
+    }
+
+    /// <summary>
+    /// Converts HTML to a PDF.
+    /// </summary>
+    /// <param name="html">The HTML to convert.</param>
+    /// <param name="pageFormat">Optional page format (defaults to "Letter".)</param>
+    /// <param name="landscape">Option to format the output in landscape mode instead of portrait.</param>
+    /// <returns></returns>
+    public async Task<byte[]?> ConvertHtmlToPdf(string? html, string? pageFormat = "Letter", bool landscape = false)
+    {
+        byte[]? output = null;
+
+        if (!String.IsNullOrWhiteSpace(html)) {
+            // Downloads a new instance of Chromium
+            //await new PuppeteerSharp.BrowserFetcher().DownloadAsync();
+
+            // Launch the headless browser
+            var _pathToChromiumBrowser = ConfigurationHelper != null
+                ? ConfigurationHelper.PathToChromiumBrowser
+                : String.Empty;
+
+            var exePath = !String.IsNullOrWhiteSpace(_pathToChromiumBrowser)
+                ? _pathToChromiumBrowser
+                : @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe";
+
+            await using var browser = await PuppeteerSharp.Puppeteer.LaunchAsync(new PuppeteerSharp.LaunchOptions {
+                Headless = true,
+                ExecutablePath = exePath,
+            });
+
+            // Create a new page in the headless browser.
+            await using var page = await browser.NewPageAsync();
+
+            // Set the page content to our HTML.
+            await page.SetContentAsync(html);
+
+            var format = PuppeteerSharp.Media.PaperFormat.Letter;
+            if (!String.IsNullOrWhiteSpace(pageFormat)) {
+                switch (pageFormat.ToLower()) {
+                    case "a0":
+                        format = PuppeteerSharp.Media.PaperFormat.A0;
+                        break;
+                    case "a1":
+                        format = PuppeteerSharp.Media.PaperFormat.A1;
+                        break;
+                    case "a2":
+                        format = PuppeteerSharp.Media.PaperFormat.A2;
+                        break;
+                    case "a3":
+                        format = PuppeteerSharp.Media.PaperFormat.A3;
+                        break;
+                    case "a4":
+                        format = PuppeteerSharp.Media.PaperFormat.A4;
+                        break;
+                    case "a5":
+                        format = PuppeteerSharp.Media.PaperFormat.A5;
+                        break;
+                    case "a6":
+                        format = PuppeteerSharp.Media.PaperFormat.A6;
+                        break;
+                    case "ledger":
+                        format = PuppeteerSharp.Media.PaperFormat.Ledger;
+                        break;
+                    case "legal":
+                        format = PuppeteerSharp.Media.PaperFormat.Legal;
+                        break;
+                    case "tabloid":
+                        format = PuppeteerSharp.Media.PaperFormat.Tabloid;
+                        break;
+                    default:
+                        format = PuppeteerSharp.Media.PaperFormat.Letter;
+                        break;
+                }
+            }
+
+            // Get the PDF of the page content as a byte array.
+            output = await page.PdfDataAsync(new PuppeteerSharp.PdfOptions {
+                DisplayHeaderFooter = false,
+                Format = format,
+                Landscape = landscape,
+                MarginOptions = new PuppeteerSharp.Media.MarginOptions {
+                    Top = "0px",
+                    Right = "0px",
+                    Bottom = "0px",
+                    Left = "0px",
+                },
+                OmitBackground = false,
+                PrintBackground = true,
+                PreferCSSPageSize = true,
+                Tagged = true,
+            });
         }
 
         return output;
