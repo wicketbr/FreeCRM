@@ -419,6 +419,7 @@ public partial class DataAccess
             await using var browser = await PuppeteerSharp.Puppeteer.LaunchAsync(new PuppeteerSharp.LaunchOptions {
                 Headless = true,
                 ExecutablePath = exePath,
+                // Args = ["--no-sandbox"], // Option to disable the sandbox.
             });
 
             // Create a new page in the headless browser.

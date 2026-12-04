@@ -5,6 +5,19 @@ namespace CRM.Server.Controllers;
 
 public partial class DataController
 {
+    [HttpPost]
+    [Route("~/api/Data/ConvertHtmlToPdf")]
+    public async Task<ActionResult<byte[]?>> ConvertHtmlToPdf(DataObjects.SimplePost post)
+    {
+        byte[]? output = null;
+
+        if (CurrentUser.Enabled) {
+            output = await da.ConvertHtmlToPdf(post.SingleItem);
+        }
+
+        return Ok(output);
+    }
+
     [HttpGet]
     [Authorize(Policy = Policies.Admin)]
     [Route("~/api/Data/DeleteAllPendingDeletedRecords")]

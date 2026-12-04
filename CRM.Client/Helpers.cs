@@ -607,6 +607,17 @@ public static partial class Helpers
     }
 
     /// <summary>
+    /// Converts HTML to a PDF.
+    /// </summary>
+    /// <param name="html">The HTML to convert.</param>
+    /// <returns>A byte array that contains the PDF. This can then be downloaded to the client.</returns>
+    public static async Task<byte[]?> ConvertHtmlToPdf(string html)
+    {
+        var output = await GetOrPost<byte[]>("api/Data/ConvertHtmlToPdf", new DataObjects.SimplePost { SingleItem = html });
+        return output;
+    }
+
+    /// <summary>
     /// Reads a cookie using jsInterop.
     /// </summary>
     /// <typeparam name="T">The type of value stored in the cookie.</typeparam>

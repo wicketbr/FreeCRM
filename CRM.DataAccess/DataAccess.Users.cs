@@ -593,6 +593,17 @@ public partial class DataAccess
     {
         DataObjects.User output = new DataObjects.User();
 
+        var existingUser = await GetExistingUserApp(TenantId, Lookup, Type, AddIfNotFound);
+        if (existingUser != null) {
+            if (existingUser.Deleted) {
+                output.ActionResponse.Messages.Add("User Has Been Deleted");
+            } else {
+                output = await GetUser(output.UserId);
+            }
+
+            return output;
+        }
+
         EFModels.EFModels.User? rec = null;
 
         switch (Type) {
