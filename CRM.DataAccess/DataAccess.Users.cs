@@ -597,11 +597,11 @@ public partial class DataAccess
         if (existingUser != null) {
             if (existingUser.Deleted) {
                 output.ActionResponse.Messages.Add("User Has Been Deleted");
-            } else {
-                output = await GetUser(output.UserId);
+                return output;
+            } else if (existingUser.ActionResponse.Result && existingUser.Enabled) {
+                output = existingUser;
+                return output;
             }
-
-            return output;
         }
 
         EFModels.EFModels.User? rec = null;
