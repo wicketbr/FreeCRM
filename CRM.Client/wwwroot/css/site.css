@@ -1643,3 +1643,7 @@ g.edgeLabel span,
         max-width: min(92vw, 40rem);
     }
 }
+
+.initially-hidden {
+    display: none;
+}
