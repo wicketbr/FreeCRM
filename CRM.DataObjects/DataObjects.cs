@@ -410,6 +410,7 @@ public partial class DataObjects
 
     public partial class MenuItem
     {
+        public bool Active { get; set; }
         public string? AriaLabel { get; set; }
         public string Title { get; set; } = String.Empty;
         public string? Icon { get; set; }

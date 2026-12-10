@@ -56,7 +56,7 @@
                                     var itemClass = "nav-link";
                                     var menuItemPageNames = Helpers.MenuItemPageNames(menuItem);
 
-                                    if (menuItemPageNames.Contains(Model.View, StringComparer.CurrentCultureIgnoreCase)) {
+                                    if (menuItem.Active || menuItemPageNames.Contains(Model.View, StringComparer.CurrentCultureIgnoreCase)) {
                                         itemClass += " active";
                                     }
 
@@ -112,7 +112,7 @@
                                     foreach (var item in Helpers.MenuItems) {
                                         var itemClass = "nav-link";
 
-                                        if (item.PageNames.Contains(Model.View, StringComparer.CurrentCultureIgnoreCase)) {
+                                        if (item.Active || item.PageNames.Contains(Model.View, StringComparer.CurrentCultureIgnoreCase)) {
                                             itemClass += " active";
                                         }
 
@@ -160,7 +160,7 @@
                                                             </li>
                                                         } else {
                                                             string dropDownItemClass = "dropdown-item";
-                                                            if (child.url.ToLower() == currentUrl) {
+                                                            if (child.Active || child.url.ToLower() == currentUrl) {
                                                                 dropDownItemClass += " active";
                                                             }
 
@@ -225,7 +225,7 @@
                                                 @foreach (var item in Helpers.MenuItemsAdmin) {
                                                     var itemClass = "dropdown-item";
 
-                                                    if (item.PageNames.Contains(Model.View, StringComparer.CurrentCultureIgnoreCase)) {
+                                                    if (item.Active || item.PageNames.Contains(Model.View, StringComparer.CurrentCultureIgnoreCase)) {
                                                         itemClass += " active";
                                                     }
 
