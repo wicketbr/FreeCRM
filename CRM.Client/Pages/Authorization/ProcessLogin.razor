@@ -3,6 +3,8 @@
 @implements IDisposable
 @inject BlazorDataModel Model
 
+<LoadingMessage />
+
 @code {
     [Parameter] public string? TenantCode { get; set; }
     // This page is hit immediately after a local login to make sure the entire login has been
@@ -11,6 +13,7 @@
 
     public void Dispose()
     {
+        Model.OnChange -= StateHasChanged;
     }
 
     protected override void OnAfterRender(bool firstRender)
@@ -22,6 +25,7 @@
 
     protected override void OnInitialized()
     {
+        Model.OnChange += StateHasChanged;
         Model.View = "processlogin";
         Helpers.SetTimeout(() => CheckLogin(), 500);
     }

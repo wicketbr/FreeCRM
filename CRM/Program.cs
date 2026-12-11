@@ -14,7 +14,9 @@ namespace CRM
         {
             var builder = AppModifyBuilderStart(WebApplication.CreateBuilder(args));
 
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(options => {
+                options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+            });
 
             builder.Services.AddRadzenComponents();
             builder.Services.AddScoped<Radzen.DialogService>();
@@ -228,6 +230,11 @@ namespace CRM
             if (openIdForceHttps) {
                 app.Use((context, next) => {
                     context.Request.Scheme = "https";
+
+                    if (app.Environment.IsDevelopment()) {
+                        context.Response.Headers.Append("Permissions-Policy", "unload=*");
+                    }
+
                     //context.Response.Headers.Append("Content-Security-Policy", "frame-ancestors 'self'");
                     return next(context);
                 });

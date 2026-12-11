@@ -43,7 +43,7 @@
                                             PageNames = Helpers.MenuItemPageNames(Helpers.MenuItemsAdmin),
                                         });
                                     }
-                                } else if (Model.Loaded) {
+                                } else if (ShowLoginButton) {
                                     menuItems.Add(new DataObjects.MenuItem { 
                                         Title = Helpers.Text("Login"),
                                         Icon = "Login",
@@ -56,7 +56,7 @@
                                     var itemClass = "nav-link";
                                     var menuItemPageNames = Helpers.MenuItemPageNames(menuItem);
 
-                                    if (menuItem.Active || menuItemPageNames.Contains(Model.View, StringComparer.CurrentCultureIgnoreCase)) {
+                                    if (menuItem.Active || menuItemPageNames.Contains(Model.View, StringComparer.InvariantCultureIgnoreCase)) {
                                         itemClass += " active";
                                     }
 
@@ -112,7 +112,7 @@
                                     foreach (var item in Helpers.MenuItems) {
                                         var itemClass = "nav-link";
 
-                                        if (item.Active || item.PageNames.Contains(Model.View, StringComparer.CurrentCultureIgnoreCase)) {
+                                        if (item.Active || item.PageNames.Contains(Model.View, StringComparer.InvariantCultureIgnoreCase)) {
                                             itemClass += " active";
                                         }
 
@@ -225,7 +225,7 @@
                                                 @foreach (var item in Helpers.MenuItemsAdmin) {
                                                     var itemClass = "dropdown-item";
 
-                                                    if (item.Active || item.PageNames.Contains(Model.View, StringComparer.CurrentCultureIgnoreCase)) {
+                                                    if (item.Active || item.PageNames.Contains(Model.View, StringComparer.InvariantCultureIgnoreCase)) {
                                                         itemClass += " active";
                                                     }
 
@@ -268,7 +268,7 @@
                                             </ul>
                                         </li>
                                     }
-                                } else if (Model.Loaded) {
+                                } else if (ShowLoginButton) {
                                     <li class="nav-item">
                                         <a class="nav-link @(Model.View == "login" ? "active" : "")" href="@Helpers.BuildUrl("Login")">
                                             <Language Tag="Login" IncludeIcon="true" />
@@ -367,5 +367,29 @@
     protected override void OnInitialized()
     {
         Model.OnChange += StateHasChanged;
+    }
+
+    protected bool ShowLoginButton {
+        get {
+            bool output = false;
+
+            if (Model.Loaded && !Model.LoggedIn) {
+                // If the model has loaded and the user is not logged in then show the Login button by default.
+                output = true;
+
+                // Check to see if the current page is one of the following, or is included in the AppHideLoginButton pages.
+                List<string> hideOnPageNames = new List<string> {
+                    "login",    
+                    "processlogin",
+                };
+                hideOnPageNames.AddRange(Helpers.AppHideLoginButton);
+
+                if (hideOnPageNames.Contains(Model.View, StringComparer.InvariantCultureIgnoreCase)) {
+                    output = false;
+                }
+            }
+
+            return output;
+        }
     }
 }

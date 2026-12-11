@@ -89,7 +89,7 @@ public static partial class Helpers
         get {
             var adminMenuItems = MenuItemsAdmin.Select(x => x.PageNames).SelectMany(x => x).ToList();
             
-            if (adminMenuItems.Contains(Model.View, StringComparer.CurrentCultureIgnoreCase)) {
+            if (adminMenuItems.Contains(Model.View, StringComparer.InvariantCultureIgnoreCase)) {
                 return true;
             }
 
@@ -119,7 +119,7 @@ public static partial class Helpers
 
             if (!String.IsNullOrEmpty(extension)) {
                 if (Model.Tenant.TenantSettings.AllowedFileTypes != null && Model.Tenant.TenantSettings.AllowedFileTypes.Any()) {
-                    if (Model.Tenant.TenantSettings.AllowedFileTypes.Contains(extension, StringComparer.CurrentCultureIgnoreCase)) {
+                    if (Model.Tenant.TenantSettings.AllowedFileTypes.Contains(extension, StringComparer.InvariantCultureIgnoreCase)) {
                         output = true;
                     }
                 }

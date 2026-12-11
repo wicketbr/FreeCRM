@@ -1,4 +1,6 @@
-﻿namespace CRM.Client;
+﻿using System.Security.Cryptography.X509Certificates;
+
+namespace CRM.Client;
 
 public static partial class Helpers
 {
@@ -32,6 +34,18 @@ public static partial class Helpers
             Dictionary<string, string> output = new Dictionary<string, string>();
 
             // Add any app-specific headers to send with the GetOrPost method.
+
+            return output;
+        }
+    }
+
+    public static List<string> AppHideLoginButton {
+        get {
+            List<string> output = new List<string>();
+
+            // Add any page names where you want to hide the Login button on the top menu bar
+            // when a user is not logged in. This is called from the ShowLoginButton property
+            // in the NavigationMenu.razor page.
 
             return output;
         }

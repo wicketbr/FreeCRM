@@ -19,7 +19,7 @@
     <Index_App  />
 
     // {{ModuleItemStart:SamplePages}}
-    @if (AppModule.ShowTestPageLinks) {
+    @if (AppModule.ShowTestPageLinks && Model.LoggedIn) {
         <h2>Test Pages</h2>
 
         <div class="mb-2">

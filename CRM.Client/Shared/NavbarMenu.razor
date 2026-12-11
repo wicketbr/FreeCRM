@@ -343,7 +343,7 @@
                 // A link item. It is "active" when its PageNames contain the current
                 // view (the Admin menu convention) or its url is the current url
                 // (the general one) - the same two rules the old markup used.
-                bool active = item.PageNames.Contains(Model.View, StringComparer.CurrentCultureIgnoreCase)
+                bool active = item.PageNames.Contains(Model.View, StringComparer.InvariantCultureIgnoreCase)
                     || item.url.ToLower() == Helpers.CurrentUrl.ToLower();
 
                 @* Blazor navigation does not reload the page, so the panel is closed
@@ -412,7 +412,7 @@
     // Case-insensitive "contains" on the item's own title, ignoring surrounding
     // whitespace in the search text.
     protected bool TitleMatches(DataObjects.MenuItem item) {
-        return _filtering && item.Title.IndexOf(_filter.Trim(), StringComparison.CurrentCultureIgnoreCase) >= 0;
+        return _filtering && item.Title.IndexOf(_filter.Trim(), StringComparison.InvariantCultureIgnoreCase) >= 0;
     }
 
     // True when the item or anything beneath it matches the search.
