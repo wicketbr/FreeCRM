@@ -189,6 +189,8 @@ public partial class DataAccess
             if (settings != null) {
                 output.TenantSettings = settings;
             }
+
+            output = GetTenantApp(output, CurrentUser);
         }
 
         return output;
@@ -208,6 +210,8 @@ public partial class DataAccess
                 output.Departments = await GetDepartments(TenantId, CurrentUser);
                 output.DepartmentGroups = await GetDepartmentGroups(TenantId, CurrentUser);
                 output.udfLabels = await GetUDFLabels(TenantId);
+
+                output = GetTenantApp(output, CurrentUser);
             }
             CacheStore.SetCacheItem(TenantId, "FullTenant", output);
         }
