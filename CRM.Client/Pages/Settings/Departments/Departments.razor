@@ -52,10 +52,29 @@
                 <thead>
                     <tr class="table-dark">
                         <td style="width:1%;"></td>
+                        @if (AppModule.Enabled) {
+                            <Departments_App Element="Edit" Type="th" />
+                        }
+
                         <th><Language Tag="DepartmentName" /></th>
+                        @if (AppModule.Enabled) {
+                            <Departments_App Element="DepartmentName" Type="th" />
+                        }
+
                         <th><Language Tag="DepartmentGroup" /></th>
+                        @if (AppModule.Enabled) {
+                            <Departments_App Element="DepartmentGroup" Type="th" />
+                        }
+
                         <th><Language Tag="ActiveDirectoryNames" /></th>
+                        @if (AppModule.Enabled) {
+                            <Departments_App Element="ActiveDirectoryNames" Type="th" />
+                        }
+
                         <th class="center" style="width:1%;"><Language Tag="Enabled" /></th>
+                        @if (AppModule.Enabled) {
+                            <Departments_App Element="Enabled" Type="th" />
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -67,10 +86,29 @@
                                         <Language Tag="Edit" IncludeIcon="true" />
                                     </button>
                                 </td>
+                                @if (AppModule.Enabled) {
+                                    <Departments_App Element="Edit" Type="td" Value="dept" />
+                                }
+
                                 <td>@dept.DepartmentName</td>
+                                @if (AppModule.Enabled) {
+                                    <Departments_App Element="DepartmentName" Type="td" Value="dept" />
+                                }
+
                                 <td>@Model.DepartmentGroupName(dept.DepartmentGroupId)</td>
+                                @if (AppModule.Enabled) {
+                                    <Departments_App Element="DepartmentGroup" Type="td" Value="dept" />
+                                }
+
                                 <td>@dept.ActiveDirectoryNames</td>
+                                @if (AppModule.Enabled) {
+                                    <Departments_App Element="ActiveDirectoryNames" Type="td" Value="dept" />
+                                }
+
                                 <td class="center">@((MarkupString)Helpers.BooleanToIcon(dept.Enabled))</td>
+                                @if (AppModule.Enabled) {
+                                    <Departments_App Element="Enabled" Type="td" Value="dept" />
+                                }
                             </tr>
                         }
                     }
@@ -95,6 +133,8 @@
     protected bool _loading = true;
     protected string _pageName = "departments";
     protected bool _validatedUrl = false;
+
+    protected Departments_App AppModule = new Departments_App();
 
     public void Dispose()
     { 

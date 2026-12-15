@@ -1,0 +1,56 @@
+﻿@implements IDisposable
+@inject BlazorDataModel Model
+
+@{
+    // This component is used to display application-specific settings on the Department Groups listing page.
+    // If this element is enabled, it will be called after each th and td type allowing you to
+    // render your app-specific items.
+    switch (Type) {
+        case "th":
+            switch (Element) {
+                case "Edit":
+                    break;
+
+                case "DepartmentGroupName":
+                    // <th class="center" style="width:1%;">
+                    //     <Language Tag="CustomProperty" ReplaceSpaces="true" />
+                    // </th>
+                    break;
+            }
+            break;
+
+        case "td":
+            switch (Element) {
+                case "Edit":
+                    break;
+
+                case "DepartmentGroupName":
+                    // <td class="center">@((MarkupString)Helpers.BooleanToIcon(Value.CustomProperty))</td>
+                    break;
+            }
+            break;
+    }
+}
+
+@code {
+    /// <summary>
+    /// If left as False, this component will not be rendered.
+    /// </summary>
+    [Parameter] public bool Enabled { get; set; } = false;
+
+    [Parameter] public string? Element { get; set; }
+
+    [Parameter] public string? Type { get; set; }
+
+    [Parameter] public DataObjects.DepartmentGroup Value { get; set; } = new DataObjects.DepartmentGroup();
+
+    public void Dispose()
+    { 
+        Model.OnChange -= StateHasChanged;
+    }
+
+    protected override void OnInitialized()
+    {
+        Model.OnChange += StateHasChanged;
+    }
+}

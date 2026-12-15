@@ -8,10 +8,12 @@ or customize it to fit your needs. Or, just grab code that you need to use in yo
 The application is configured to use a local SQL Server database by default.
 You can change this in the appsettings.json file.
 Assuming your have SQL Server installed and your local account has permission to create databases,
-a new database will be created and you will be able to login with a username and password of 'admin'.
+a new database will be created and you will be able to log in with a username and password of 'admin'.
 
 If you update your connection string to point to a different server, you will need
 to make sure the user specified for the connection has permissions to modify the database schema.
+Otherwise, if the database user has only read-write permissions you would
+need to manually apply any schema updates needed.
 
 ## Utilities
 
@@ -19,7 +21,7 @@ The previous utilities "Remove Modules from FreeCRM.exe", "Rename FreeCRM.exe", 
 "Upgrade FreeCRM.exe" have now been combined into a new single "Util.exe" utility,
 referred to below as Util. This Util console application has an intuitive main menu
 with options, as well as a built-in help to show all available commands.
-Command in the utility are not case-sensitive.
+Commands in the utility are not case-sensitive.
 
 ## Step 1 - Rename the Solution
 
@@ -122,7 +124,7 @@ First, you can modify the ProcessBackgroundTasksApp method in the DataAccess.App
 to run methods in there. The second method is to build plugins using the new
 "BackgroundProcess" plugin type. See the ExampleBackgroundProcess.cs file in the
 Plugins folder for an example of how to build a background process plugin.
-The example plugin will simple log a message to the console each time it runs,
+The example plugin will simply log a message to the console each time it runs,
 and to the logging file if you have one configured.
 
 If you are running in a load balanced environment with multiple instances of the application
@@ -156,8 +158,10 @@ existing application. For example:
 `Util --upgrade:"C:\MyExistingApp"`
 
 There are edge cases that cannot be updated with this tool, such as having
-additional project in your solution. The tool will copy those projects,
+additional projects in your solution. The tool will copy those projects,
 but any references in other projects must be added manually.
+An attempt will be made to add the references, but you will want to
+build to make sure everything is working as expected.
 
 The tool will produce a report that will help with any additional steps
 that will be required for the migration.
@@ -182,3 +186,59 @@ Then, to run the application issue the following command:
 
 Both the Util.exe and UtilMacOS applications are framework-dependent, so
 you must have .NET 10 installed to run them.
+
+## Other Operating Systems
+
+If you are running in another environment, such as Linux or on an Intel Mac,
+you would need to download the source code for the Util from my GitHub
+found in the *FreeCRM-Utilities* repo and either compile for your
+environment or simply run the code using dotnet.
+
+While I have not tested on environments other than Win64 or Mac using
+Apple silicon, the code *should* work on other environments that support
+dotnet.
+
+## Customizing the Application
+
+If you wish to make customizations to the application and have an easy
+upgrade path in the future you should follow a few simple guidelines.
+
+- Add any application-specific pages in the Client\Pages\App folder.
+You can add additional folders in there for organization.
+Any folders and files in there will get migrated with the upgrade
+utility.
+
+- When adding custom components to the Client\Shared or Client\Shared\AppComponents
+folder make sure the filename contains the text ".app." so the files
+will get migrated with the upgrade utility.
+Example: *MyCustomComponent.App.razor*.
+This same rule applies to adding files to other projects in the solution as
+well. Make sure your filenames contain ".app." to ensure they are migrated
+during an upgrade.
+
+- Do not make any changes to included application files. Instead, make
+your code changes in the included component for that file.
+For example, if you want to customize the home page do not modify
+the Index.razor file. Instead, modify the *Shared\AppComponents\Index.App.razor*
+file so your changes won't be lost when upgrading in the future.
+
+- While I have not made ".app." files for every page in the application
+yet I am working towards that goal. If you need an app component added for
+a given page that I have not done yet please reach out to me.
+
+- The same applies to DataObjects and DataAccess methods.
+Make your application-specific changes in the DataObjects.App.cs file
+and the DataAccess.App.cs file. You can add additional files for organization
+if you have a lot of items, such as DataObjects.App.SomeItems.cs or
+DataAccess.App.MyMethods.cs.
+
+You should never be modifying code in any built-in application files
+that don't have ".app." in the file name. Otherwise, future upgrades will
+fail using the Util console application. If you have any doubts
+about where to add your custom application code please open an issue on
+GitHub or reach out to me directly.
+
+## Contact
+
+I can be reached via my contact information found on GitHub where
+this code lives.

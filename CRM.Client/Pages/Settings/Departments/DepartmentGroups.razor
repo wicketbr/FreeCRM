@@ -52,7 +52,14 @@
                 <thead>
                     <tr class="table-dark">
                         <td style="width:1%;"></td>
+                        @if (AppModule.Enabled) {
+                            <DepartmentGroups_App Element="Edit" Type="th" />
+                        }
+
                         <th><Language Tag="DepartmentGroupName" /></th>
+                        @if (AppModule.Enabled) {
+                            <DepartmentGroups_App Element="DepartmentGroupName" Type="th" />
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -64,7 +71,14 @@
                                         <Language Tag="Edit" IncludeIcon="true" />
                                     </button>
                                 </td>
+                                @if (AppModule.Enabled) {
+                                    <DepartmentGroups_App Element="Edit" Type="td" Value="dg" />
+                                }
+
                                 <td>@dg.DepartmentGroupName</td>
+                                @if (AppModule.Enabled) {
+                                    <DepartmentGroups_App Element="DepartmentGroupName" Type="td" Value="dg" />
+                                }
                             </tr>
                         }
                     }
@@ -89,6 +103,8 @@
     protected bool _loading = false;
     protected string _pageName = "departmentgroups";
     protected bool _validatedUrl = false;
+
+    protected DepartmentGroups_App AppModule = new DepartmentGroups_App();
 
     public void Dispose()
     {
