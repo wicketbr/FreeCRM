@@ -30,7 +30,7 @@ public partial class DataAccess
         DataObjects.ApplicationSettings output = settings;
         output.ActionResponse = GetNewActionResponse();
 
-        var originalJson = SerializeObject(AppSettings);
+        var originalJson = SharedTools.SerializeObject(AppSettings);
         DataObjects.ApplicationSettingsUpdate originalValues = new DataObjects.ApplicationSettingsUpdate {
             ApplicationURL = GetSetting<string>("ApplicationURL", DataObjects.SettingType.Text),
             DefaultTenantCode = DefaultTenantCode,
@@ -88,7 +88,7 @@ public partial class DataAccess
         }
 
         output = await SaveApplicationSettingsApp(output, CurrentUser);
-        var updatedJson = SerializeObject(AppSettings);
+        var updatedJson = SharedTools.SerializeObject(AppSettings);
 
         if (output.ActionResponse.Result) {
             // Get a fresh copy of the settings to return

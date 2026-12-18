@@ -18,7 +18,7 @@
     <div class="mb-2">
         <AutoGrowText 
                 Class="form-control"
-                Value="@Helpers.FormatJson(Helpers.SerializeObject(_workflows))" />
+                Value="@Helpers.FormatJson(SharedTools.SerializeObject(_workflows))" />
     </div>
 }
 
@@ -27,7 +27,7 @@
     <div class="mb-2">
         <AutoGrowText
                 Class="form-control"
-                Value="@Helpers.FormatJson(Helpers.SerializeObject(_orphans))" />
+                Value="@Helpers.FormatJson(SharedTools.SerializeObject(_orphans))" />
     </div>
 }
 

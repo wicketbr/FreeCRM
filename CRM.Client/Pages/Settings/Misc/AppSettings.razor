@@ -296,7 +296,7 @@
             var response = await Helpers.GetOrPost<DataObjects.BooleanResponse>("api/Data/Decrypt", new DataObjects.SimplePost { SingleItem = value });
             if (response != null) {
                 if (response.Result) {
-                    string decrypted = Helpers.StringValue(response.Messages[0]);
+                    string decrypted = SharedTools.StringValue(response.Messages[0]);
                 } else {
                     Model.ErrorMessages(response.Messages);
                 }
@@ -315,7 +315,7 @@
             var response = await Helpers.GetOrPost<DataObjects.BooleanResponse>("api/Data/Encrypt", new DataObjects.SimplePost { SingleItem = value });
             if (response != null) {
                 if (response.Result) {
-                    string encrypted = Helpers.StringValue(response.Messages[0]);
+                    string encrypted = SharedTools.StringValue(response.Messages[0]);
                 } else {
                     Model.ErrorMessages(response.Messages);
                 }
@@ -329,7 +329,7 @@
     {
         Model.ClearMessages();
 
-        string currentKey = Helpers.StringValue(_settings.EncryptionKey);
+        string currentKey = SharedTools.StringValue(_settings.EncryptionKey);
         if (!String.IsNullOrWhiteSpace(currentKey) && currentKey.Contains(",0x")) {
             _lastKey = currentKey;
         }
@@ -368,14 +368,14 @@
 
             switch (_settings.MailServerConfig.Type.ToUpper()) {
                 case "GRAPH":
-                    var desGraph = Helpers.DeserializeObject<DataObjects.MailServerConfigMicrosoftGraph>(_settings.MailServerConfig.Config);
+                    var desGraph = SharedTools.DeserializeObject<DataObjects.MailServerConfigMicrosoftGraph>(_settings.MailServerConfig.Config);
                     if (desGraph != null) {
                         _graph = desGraph;
                     }
                     break;
 
                 case "SMTP":
-                    var desSMTP = Helpers.DeserializeObject<DataObjects.MailServerConfigSMTP>(_settings.MailServerConfig.Config);
+                    var desSMTP = SharedTools.DeserializeObject<DataObjects.MailServerConfigSMTP>(_settings.MailServerConfig.Config);
                     if (desSMTP != null) {
                         _smtp = desSMTP;
                     }
@@ -403,11 +403,11 @@
 
         switch (_settings.MailServerConfig.Type.ToUpper()) {
             case "GRAPH":
-                _settings.MailServerConfig.Config = Helpers.SerializeObject(_graph);
+                _settings.MailServerConfig.Config = SharedTools.SerializeObject(_graph);
                 break;
 
             case "SMTP":
-                _settings.MailServerConfig.Config = Helpers.SerializeObject(_smtp);
+                _settings.MailServerConfig.Config = SharedTools.SerializeObject(_smtp);
                 break;
         }
 

@@ -63,10 +63,10 @@
                             <DateTimePicker
                                     Class="form-control"
                                     Id="default-invoice-InvoiceSendDate"
-                                    OnUpdate="@((DateOnly? v) => _defaults.InvoiceSendDate = Helpers.DateOnlyToDateTime(v))"
+                                    OnUpdate="@((DateOnly? v) => _defaults.InvoiceSendDate = SharedTools.DateOnlyToDateTime(v))"
                                     TableClass="datetime-picker"
                                     TValue="DateOnly?"
-                                    Value="Helpers.DateTimeToDateOnly(_defaults.InvoiceSendDate)" />
+                                    Value="SharedTools.DateTimeToDateOnly(_defaults.InvoiceSendDate)" />
                         </div>
                         <div class="col col-sm-2 mb-2">
                             <label for="default-invoice-InvoiceDueDate">
@@ -76,10 +76,10 @@
                             <DateTimePicker
                                     Class="form-control"
                                     Id="default-invoice-InvoiceDueDate"
-                                    OnUpdate="@((DateOnly? v) => _defaults.InvoiceDueDate = Helpers.DateOnlyToDateTime(v))"
+                                    OnUpdate="@((DateOnly? v) => _defaults.InvoiceDueDate = SharedTools.DateOnlyToDateTime(v))"
                                     TableClass="datetime-picker"
                                     TValue="DateOnly?"
-                                    Value="Helpers.DateTimeToDateOnly(_defaults.InvoiceDueDate)" />
+                                    Value="SharedTools.DateTimeToDateOnly(_defaults.InvoiceDueDate)" />
                         </div>
                         <div class="col col-sm-2">
                             <label for="default-invoice-InvoiceNumber">
@@ -193,10 +193,10 @@
                                     <DateTimePicker
                                             Class="form-control"
                                             Id="@("user-invoice-send-date-" + user.Index.ToString())"
-                                            OnUpdate="@((DateOnly? v) => userInvoice.InvoiceSendDate = Helpers.DateOnlyToDateTime(v))"
+                                            OnUpdate="@((DateOnly? v) => userInvoice.InvoiceSendDate = SharedTools.DateOnlyToDateTime(v))"
                                             TableClass="datetime-picker"
                                             TValue="DateOnly?"
-                                            Value="Helpers.DateTimeToDateOnly(userInvoice.InvoiceSendDate)" />
+                                            Value="SharedTools.DateTimeToDateOnly(userInvoice.InvoiceSendDate)" />
                                 </div>
                                 <div class="col col-sm-2 mb-2">
                                     <label for="user-invoice-due-date-@user.Index.ToString()">
@@ -206,10 +206,10 @@
                                     <DateTimePicker
                                             Class="form-control"
                                             Id="@("user-invoice-due-date-" + user.Index.ToString())"
-                                            OnUpdate="@((DateOnly? v) => userInvoice.InvoiceDueDate = Helpers.DateOnlyToDateTime(v))"
+                                            OnUpdate="@((DateOnly? v) => userInvoice.InvoiceDueDate = SharedTools.DateOnlyToDateTime(v))"
                                             TableClass="datetime-picker"
                                             TValue="DateOnly?"
-                                            Value="Helpers.DateTimeToDateOnly(userInvoice.InvoiceDueDate)" />
+                                            Value="SharedTools.DateTimeToDateOnly(userInvoice.InvoiceDueDate)" />
                                 </div>
                                 <div class="col col-sm-2">
                                     <label for="user-invoice-number-@user.Index.ToString()">
@@ -389,18 +389,18 @@
         var exists = _appointment.Invoices.FirstOrDefault(x => x.UserId == UserId);
         if (exists == null) {
             string title = !String.IsNullOrWhiteSpace(_defaults.Title)
-                ? Helpers.StringValue(_defaults.Title)
+                ? SharedTools.StringValue(_defaults.Title)
                 : Helpers.Text("InvoiceForAppointment") + " " + _appointment.Title;
 
             var userInvoice = new DataObjects.Invoice {
                 InvoiceId = Guid.Empty,    
                 TenantId = _appointment.TenantId,
-                InvoiceNumber = Helpers.StringValue(_defaults.InvoiceNumber),
-                PONumber = Helpers.StringValue(_defaults.PONumber),
+                InvoiceNumber = SharedTools.StringValue(_defaults.InvoiceNumber),
+                PONumber = SharedTools.StringValue(_defaults.PONumber),
                 AppointmentId = _appointment.AppointmentId,
                 UserId = UserId,
                 Title = title,
-                Notes = Helpers.StringValue(_defaults.Notes),
+                Notes = SharedTools.StringValue(_defaults.Notes),
                 InvoiceCreated = Helpers.DuplicateObject<DateTime?>(_defaults.InvoiceCreated),
                 InvoiceDueDate = Helpers.DuplicateObject<DateTime?>(_defaults.InvoiceDueDate),
                 InvoiceSendDate = Helpers.DuplicateObject<DateTime?>(_defaults.InvoiceSendDate),

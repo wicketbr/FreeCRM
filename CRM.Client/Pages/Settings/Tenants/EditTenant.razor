@@ -518,7 +518,7 @@ namespace CustomAuthenticationProvider {
             _tenant.Enabled = true;
             await Helpers.DelayedFocus("edit-tenant-name");
         } else {
-            Model.NavigationId = Helpers.StringValue(tenantid);
+            Model.NavigationId = SharedTools.StringValue(tenantid);
             Model.ViewIsEditPage = true;
 
             _loading = true;

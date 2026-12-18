@@ -78,10 +78,10 @@
                             @if (_appointment.AllDay) {
                                 <DateTimePicker Class="form-control date-picker all-day"
                                         Id="edit-appt-StartDate"
-                                        OnUpdate="@((DateOnly? v) => _startDate = Helpers.DateOnlyToDateTime(v))"
+                                        OnUpdate="@((DateOnly? v) => _startDate = SharedTools.DateOnlyToDateTime(v))"
                                         TableClass="datetime-picker"
                                         TValue="DateOnly ?"
-                                        Value="Helpers.DateTimeToDateOnly(_startDate)" />
+                                        Value="SharedTools.DateTimeToDateOnly(_startDate)" />
                             } else {
                                 <DateTimePicker Class="form-control date-picker"
                                         Id="edit-appt-StartDate"
@@ -98,10 +98,10 @@
                             @if (_appointment.AllDay) {
                                 <DateTimePicker Class="form-control date-picker all-day"
                                         Id="edit-appt-EndDate"
-                                        OnUpdate="@((DateOnly? v) => _endDate = Helpers.DateOnlyToDateTime(v))"
+                                        OnUpdate="@((DateOnly? v) => _endDate = SharedTools.DateOnlyToDateTime(v))"
                                         TableClass="datetime-picker"
                                         TValue="DateOnly?"
-                                        Value="Helpers.DateTimeToDateOnly(_endDate)" />
+                                        Value="SharedTools.DateTimeToDateOnly(_endDate)" />
                             } else {
                                 <DateTimePicker Class="form-control date-picker"
                                         Id="edit-appt-EndDate"
@@ -364,21 +364,21 @@
                                     @foreach (var note in _appointment.Notes.Where(x => x.Deleted == false).OrderByDescending(x => x.Added)) {
                                         <div class="appointment-note">
                                             <DeleteConfirmation ButtonSize="xs" OnConfirmed="@(() => DeleteAppointmentNote(note.AppointmentNoteId))" CancelText="@Helpers.ConfirmButtonTextCancel" DeleteText="@Helpers.ConfirmButtonTextDelete" ConfirmDeleteText="@Helpers.ConfirmButtonTextConfirmDelete" />
-                                            <span>@((MarkupString)Helpers.StringValue(note.Note))</span>
+                                            <span>@((MarkupString)SharedTools.StringValue(note.Note))</span>
                                             <div class="note-right">
                                                 <Language Tag="Added" />
                                                 <span>@Helpers.FormatDateTime(note.Added, false, true)</span>
                                                 @if (!String.IsNullOrWhiteSpace(note.AddedBy)) {
                                                     <span></span>
                                                     <Language Tag="AppointmentNoteAddedBy" />
-                                                    <span>@((MarkupString)Helpers.StringValue(note.AddedBy))</span>
+                                                    <span>@((MarkupString)SharedTools.StringValue(note.AddedBy))</span>
                                                 }
                                                 @if (note.Deleted) {
                                                     <br />
                                                     <Language Tag="Deleted" />
                                                     <span>@Helpers.FormatDateTime(note.DeletedAt, false, true)</span>
                                                     @if (!String.IsNullOrWhiteSpace(note.LastModifiedBy)) {
-                                                        <span>@((MarkupString)Helpers.StringValue(note.LastModifiedBy))</span>
+                                                        <span>@((MarkupString)SharedTools.StringValue(note.LastModifiedBy))</span>
                                                     }
                                                 }
                                             </div>
@@ -743,7 +743,7 @@
 
         if (e != null && e.Value != null) {
             try {
-                string tagGuid = Helpers.StringValue(e.Value.ToString());
+                string tagGuid = SharedTools.StringValue(e.Value.ToString());
                 tagId = new Guid(tagGuid);
             } catch { }
         }
@@ -981,7 +981,7 @@
                             break;
 
                         case "saved":
-                            var appt = Helpers.DeserializeObject<DataObjects.Appointment>(update.ObjectAsString);
+                            var appt = SharedTools.DeserializeObject<DataObjects.Appointment>(update.ObjectAsString);
                             if (appt != null && _appointment.AppointmentId == appt.AppointmentId) {
                                 _appointment = appt;
                                 StateHasChanged();
@@ -1007,7 +1007,7 @@
                             break;
 
                         case "saved":
-                            var note = Helpers.DeserializeObject<DataObjects.AppointmentNote>(update.ObjectAsString);
+                            var note = SharedTools.DeserializeObject<DataObjects.AppointmentNote>(update.ObjectAsString);
                             if (note != null && note.AppointmentId == _appointment.AppointmentId) {
                                 var existingNote = _appointment.Notes.FirstOrDefault(x => x.AppointmentNoteId == note.AppointmentNoteId);
                                 if (existingNote != null) {
@@ -1038,7 +1038,7 @@
                             break;
 
                         case "saved":
-                            var apptService = Helpers.DeserializeObject<DataObjects.AppointmentService>(update.ObjectAsString);
+                            var apptService = SharedTools.DeserializeObject<DataObjects.AppointmentService>(update.ObjectAsString);
                             if (apptService != null) {
                                 var existingApptService = _appointment.Services.FirstOrDefault(x => x.AppointmentServiceId == apptService.AppointmentServiceId);
                                 if (existingApptService != null) {

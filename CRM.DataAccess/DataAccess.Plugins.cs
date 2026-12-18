@@ -158,7 +158,7 @@ public partial class DataAccess
 
         var rec = await data.Settings.FirstOrDefaultAsync(x => x.SettingName == "CachedBlazorBinary_" + Hash);
         if (rec != null) {
-            var code = DeserializeObject<byte[]>(rec.SettingText);
+            var code = SharedTools.DeserializeObject<byte[]>(rec.SettingText);
             if (code != null && code.Length > 0) {
                 output = code;
             }
@@ -260,7 +260,7 @@ public partial class DataAccess
                 data.Settings.Add(rec);
             }
 
-            rec.SettingText = SerializeObject(BinaryData);
+            rec.SettingText = SharedTools.SerializeObject(BinaryData);
             rec.LastModified = now;
 
             await data.SaveChangesAsync();
@@ -316,11 +316,11 @@ public partial class DataAccess
                             rec.Name = plugin.Name;
                             rec.Type = plugin.Type;
                             rec.Version = plugin.Version;
-                            rec.Properties = SerializeObject(plugin.Properties);
+                            rec.Properties = SharedTools.SerializeObject(plugin.Properties);
                             rec.Namespace = plugin.Namespace;
                             rec.ClassName = plugin.ClassName;
                             rec.Code = plugin.Code;
-                            rec.AdditionalAssemblies = SerializeObject(plugin.AdditionalAssemblies);
+                            rec.AdditionalAssemblies = SharedTools.SerializeObject(plugin.AdditionalAssemblies);
                             rec.StillExists = true;
 
                             if (newRecord) {

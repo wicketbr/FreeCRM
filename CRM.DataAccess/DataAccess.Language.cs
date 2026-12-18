@@ -44,7 +44,7 @@ public partial class DataAccess
                     });
                 } catch (Exception ex) {
                     output.Messages.Add("Error Deleting Language '" + CultureCode + "'");
-                    output.Messages.AddRange(RecurseException(ex));
+                    output.Messages.AddRange(SharedTools.RecurseException(ex));
                 }
             } else {
                 output.Messages.Add("Language Record '" + CultureCode + "' No Longer Exists");
@@ -950,7 +950,7 @@ public partial class DataAccess
 
             if (recs != null && recs.Any(x => x.SettingName.ToLower().StartsWith("language_"))) {
                 foreach (var rec in recs.Where(x => x.SettingName.ToLower().StartsWith("language_"))) {
-                    string culture = StringValue(rec.SettingName).Substring(9);
+                    string culture = SharedTools.StringValue(rec.SettingName).Substring(9);
                     if (!String.IsNullOrWhiteSpace(culture)) {
                         output.Add(culture);
                     }

@@ -25,7 +25,7 @@ public partial class DataAccess
         }
 
         var now = DateTime.UtcNow;
-        Guid tenantId = GuidValue(rec.TenantId);
+        Guid tenantId = SharedTools.GuidValue(rec.TenantId);
         var tenantSettings = GetTenantSettings(tenantId);
 
         if (ForceDeleteImmediately || tenantSettings.DeletePreference == DataObjects.DeletePreference.Immediate) {
@@ -42,7 +42,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Location " + LocationId.ToString());
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             try {
@@ -58,7 +58,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Location " + LocationId.ToString());
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -204,13 +204,13 @@ public partial class DataAccess
             await data.Database.ExecuteSqlRawAsync("UPDATE Locations SET DefaultLocation=0 WHERE TenantId={0}", output.TenantId);
         }
 
-        output.Name = MaxStringLength(output.Name, 200);
-        output.Address = MaxStringLength(output.Address, 200);
-        output.City = MaxStringLength(output.City, 100);
-        output.State = MaxStringLength(output.State, 50);
-        output.PostalCode = MaxStringLength(output.PostalCode, 50);
-        output.CalendarBackgroundColor = MaxStringLength(output.CalendarBackgroundColor, 100);
-        output.CalendarForegroundColor = MaxStringLength(output.CalendarForegroundColor, 100);
+        output.Name = SharedTools.MaxStringLength(output.Name, 200);
+        output.Address = SharedTools.MaxStringLength(output.Address, 200);
+        output.City = SharedTools.MaxStringLength(output.City, 100);
+        output.State = SharedTools.MaxStringLength(output.State, 50);
+        output.PostalCode = SharedTools.MaxStringLength(output.PostalCode, 50);
+        output.CalendarBackgroundColor = SharedTools.MaxStringLength(output.CalendarBackgroundColor, 100);
+        output.CalendarForegroundColor = SharedTools.MaxStringLength(output.CalendarForegroundColor, 100);
 
         rec.Enabled = output.Enabled;
         rec.DefaultLocation = output.DefaultLocation;
@@ -253,7 +253,7 @@ public partial class DataAccess
             });
         } catch (Exception ex) {
             output.ActionResponse.Messages.Add("Error Saving Location " + output.LocationId.ToString());
-            output.ActionResponse.Messages.AddRange(RecurseException(ex));
+            output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
 

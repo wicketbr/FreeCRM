@@ -324,7 +324,7 @@
                     await Helpers.ValidateUrl(TenantCode);
                 }
 
-                if (!_loadedData || Helpers.StringValue(Model.NavigationId) != Helpers.StringValue(userid)) {
+                if (!_loadedData || SharedTools.StringValue(Model.NavigationId) != SharedTools.StringValue(userid)) {
                     Model.NavigationId = userid;
                     _loadedData = true;
 
@@ -577,7 +577,7 @@
                     break;
 
                 case "saved":
-                    var user = Helpers.DeserializeObject<DataObjects.User>(update.ObjectAsString);
+                    var user = SharedTools.DeserializeObject<DataObjects.User>(update.ObjectAsString);
                     if (user != null) {
                         _user = user;
                         StateHasChanged();
@@ -654,7 +654,7 @@
                         if (photoId != null && photoId.Result) {
                             Guid fileId = Guid.Empty;
                             try {
-                                fileId = new Guid(Helpers.StringValue(photoId.Message));
+                                fileId = new Guid(SharedTools.StringValue(photoId.Message));
                                 _user.Photo = fileId;
 
                                 if (_user.UserId == Model.User.UserId) {

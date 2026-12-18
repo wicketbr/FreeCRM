@@ -26,7 +26,7 @@ public partial class DataAccess
         if (rec == null) {
             output.Messages.Add("Error Deleting File Storage " + FileId.ToString() + " - Record No Longer Exists");
         } else {
-            Guid tenantId = GuidValue(rec.TenantId);
+            Guid tenantId = SharedTools.GuidValue(rec.TenantId);
             var settings = GetTenantSettings(tenantId);
 
             // If the delete preference is to delete immediately, or if the item is already marked for
@@ -57,7 +57,7 @@ public partial class DataAccess
                 }
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting File Storage " + FileId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -127,7 +127,7 @@ public partial class DataAccess
         } else {
             output = new DataObjects.FileStorage {
                 ActionResponse = GetNewActionResponse(true),
-                TenantId = GuidValue(rec.TenantId),
+                TenantId = SharedTools.GuidValue(rec.TenantId),
                 Extension = rec.Extension,
                 Bytes = rec.Bytes.HasValue ? (long)rec.Bytes : (long?)null,
                 Deleted = rec.Deleted,
@@ -185,7 +185,7 @@ public partial class DataAccess
                     ItemId = rec.ItemId,
                     LastModified = rec.LastModified,
                     LastModifiedBy = LastModifiedDisplayName(rec.LastModifiedBy),
-                    TenantId = GuidValue(rec.TenantId),
+                    TenantId = SharedTools.GuidValue(rec.TenantId),
                     SourceFileId = rec.SourceFileId,
                     UploadDate = rec.UploadDate,
                     UploadedBy = LastModifiedDisplayName(rec.UploadedBy),
@@ -203,7 +203,7 @@ public partial class DataAccess
         filter.ActionResponse = GetNewActionResponse();
         filter.Records = null;
 
-        var language = GetTenantLanguage(filter.TenantId, StringValue(filter.CultureCode));
+        var language = GetTenantLanguage(filter.TenantId, SharedTools.StringValue(filter.CultureCode));
 
         filter.AvailableExtensions = await GetUniqueFileExtensions(filter.TenantId);
 
@@ -325,11 +325,11 @@ public partial class DataAccess
         }
 
         bool ascending = true;
-        if (StringValue(filter.SortOrder).ToUpper() == "DESC") {
+        if (SharedTools.StringValue(filter.SortOrder).ToUpper() == "DESC") {
             ascending = false;
         }
 
-        switch (StringValue(filter.Sort).ToUpper()) {
+        switch (SharedTools.StringValue(filter.Sort).ToUpper()) {
             case "FILENAME":
                 recs = ascending
                     ? recs.OrderBy(x => x.FileName)
@@ -394,7 +394,7 @@ public partial class DataAccess
                     ItemId = rec.ItemId,
                     LastModified = rec.LastModified,
                     LastModifiedBy = LastModifiedDisplayName(rec.LastModifiedBy),
-                    TenantId = GuidValue(rec.TenantId),
+                    TenantId = SharedTools.GuidValue(rec.TenantId),
                     SourceFileId = rec.SourceFileId,
                     UploadDate = rec.UploadDate,
                     UploadedBy = LastModifiedDisplayName(rec.UploadedBy),
@@ -438,7 +438,7 @@ public partial class DataAccess
                     ItemId = rec.ItemId,
                     LastModified = rec.LastModified,
                     LastModifiedBy = LastModifiedDisplayName(rec.LastModifiedBy),
-                    TenantId = GuidValue(rec.TenantId),
+                    TenantId = SharedTools.GuidValue(rec.TenantId),
                     SourceFileId = rec.SourceFileId,
                     UploadDate = rec.UploadDate,
                     UploadedBy = LastModifiedDisplayName(rec.UploadedBy),
@@ -524,7 +524,7 @@ public partial class DataAccess
 
             // See if there is already a file with this same file name
             rec = await data.FileStorages.FirstOrDefaultAsync(x => x.TenantId == output.TenantId && x.ItemId == fileStorage.ItemId &&
-                x.UserId == fileStorage.UserId && x.FileName != null && x.FileName.ToLower() == StringValue(output.FileName).ToLower());
+                x.UserId == fileStorage.UserId && x.FileName != null && x.FileName.ToLower() == SharedTools.StringValue(output.FileName).ToLower());
         }
 
         if (rec == null) {
@@ -549,9 +549,9 @@ public partial class DataAccess
             output.DeletedAt = null;
         }
 
-        output.FileName = MaxStringLength(output.FileName, 255);
-        output.Extension = MaxStringLength(output.Extension, 15);
-        output.SourceFileId = MaxStringLength(output.SourceFileId, 100);
+        output.FileName = SharedTools.MaxStringLength(output.FileName, 255);
+        output.Extension = SharedTools.MaxStringLength(output.Extension, 15);
+        output.SourceFileId = SharedTools.MaxStringLength(output.SourceFileId, 100);
 
         if (output.UploadDate == DateTime.MinValue) {
             output.UploadDate = now;
@@ -559,8 +559,8 @@ public partial class DataAccess
 
         rec.TenantId = output.TenantId;
         rec.ItemId = output.ItemId;
-        rec.FileName = StringValue(output.FileName);
-        rec.Extension = StringValue(output.Extension);
+        rec.FileName = SharedTools.StringValue(output.FileName);
+        rec.Extension = SharedTools.StringValue(output.Extension);
 
         if (!String.IsNullOrWhiteSpace(output.SourceFileId)) {
             if (output.SourceFileId.Length > 100) {
@@ -603,7 +603,7 @@ public partial class DataAccess
             });
         } catch (Exception ex) {
             output.ActionResponse.Messages.Add("Error Saving File " + output.FileId.ToString() + ":");
-            output.ActionResponse.Messages.AddRange(RecurseException(ex));
+            output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         return output;

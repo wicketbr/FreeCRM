@@ -1128,7 +1128,7 @@
                         if (photoId != null && photoId.Result) {
                             Guid fileId = Guid.Empty;
                             try {
-                                fileId = new Guid(Helpers.StringValue(photoId.Message));
+                                fileId = new Guid(SharedTools.StringValue(photoId.Message));
                                 _tenant.TenantSettings.Logo = fileId;
 
                                 Model.Tenant.TenantSettings.Logo = fileId;

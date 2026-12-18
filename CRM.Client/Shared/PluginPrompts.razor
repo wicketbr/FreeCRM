@@ -49,7 +49,7 @@
             string requiredClass = prompt.Required ? "required" : "";
             string elementClass = requiredClass;
 
-            string divClass = Helpers.StringValue(Class);
+            string divClass = SharedTools.StringValue(Class);
             if (!String.IsNullOrWhiteSpace(prompt.ElementClass)) {
                 if (!String.IsNullOrEmpty(divClass)) {
                     divClass += " ";
@@ -253,7 +253,7 @@
                                                 TValue="DateOnly?"
                                                 Id="@elementId"
                                                 Class="@elementClass"
-                                                Value="@Helpers.DateTimeToDateOnly(elementValue)"
+                                                Value="@SharedTools.DateTimeToDateOnly(elementValue)"
                                                 OnUpdate="@((DateOnly? d) => ValueChangeDateOnly(d, prompt))" />
                                     </div>
                                 </div>
@@ -363,7 +363,7 @@
                                             <span class="prompt-file-item">
                                                 <span>@fileName</span>
                                                 @if (bytes != null) {
-                                                    <span class="note">&nbsp;(@Helpers.BytesToFileSizeLabel(bytes.Length))</span>
+                                                    <span class="note">&nbsp;(@SharedTools.BytesToFileSizeLabel(bytes.Length))</span>
                                                 }
                                             </span>
                                         }
@@ -441,7 +441,7 @@
                                                         </button>
                                                         <span>@fileName</span>
                                                         @if (bytes != null) {
-                                                            <span class="note">&nbsp;(@Helpers.BytesToFileSizeLabel(bytes.Length))</span>
+                                                            <span class="note">&nbsp;(@SharedTools.BytesToFileSizeLabel(bytes.Length))</span>
                                                         }
                                                     </div>
 
@@ -1054,8 +1054,8 @@
 
     protected void SetMissingRequiredValues(List<string> missingValues)
     {
-        string lastJson = Helpers.SerializeObject(missingValues);
-        string currentJson = Helpers.SerializeObject(_missingRequired);
+        string lastJson = SharedTools.SerializeObject(missingValues);
+        string currentJson = SharedTools.SerializeObject(_missingRequired);
 
         if (lastJson != currentJson) {
             lastJson = currentJson;

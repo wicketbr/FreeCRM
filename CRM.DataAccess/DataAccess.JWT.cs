@@ -25,7 +25,7 @@ public partial class DataAccess
         Dictionary<string, object> output = new Dictionary<string, object>();
 
         var settings = GetTenantSettings(TenantId);
-        var jwt = new JWTHelper(_appName, StringValue(settings.JwtRsaPublicKey), StringValue(settings.JwtRsaPrivateKey));
+        var jwt = new JWTHelper(_appName, SharedTools.StringValue(settings.JwtRsaPublicKey), SharedTools.StringValue(settings.JwtRsaPrivateKey));
 
         var decoded = jwt.Decode(Encrypted);
         if (decoded.Success && decoded.Payload != null) {
@@ -40,7 +40,7 @@ public partial class DataAccess
         string output = String.Empty;
 
         var settings = GetTenantSettings(TenantId);
-        var jwt = new JWTHelper(_appName, StringValue(settings.JwtRsaPublicKey), StringValue(settings.JwtRsaPrivateKey));
+        var jwt = new JWTHelper(_appName, SharedTools.StringValue(settings.JwtRsaPublicKey), SharedTools.StringValue(settings.JwtRsaPrivateKey));
 
         var encoded = jwt.Encode(Payload, _tokenDays);
         if (encoded.Success) {

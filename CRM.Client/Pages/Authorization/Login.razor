@@ -732,7 +732,7 @@
 
             // If not using the Admin option check the tenant settings.
             if (String.IsNullOrWhiteSpace(output)) {
-                output = Helpers.StringValue(Model.Tenant.TenantSettings.CustomAuthenticationName);
+                output = SharedTools.StringValue(Model.Tenant.TenantSettings.CustomAuthenticationName);
             }
 
             if (String.IsNullOrWhiteSpace(output)) {

@@ -18,8 +18,8 @@ public partial class DataAccess
             if (!String.IsNullOrWhiteSpace(adminSettings.CustomAuthenticationName) && !String.IsNullOrWhiteSpace(adminSettings.CustomAuthenticationCode)) {
                 output = new DataObjects.CustomLoginProvider {
                     Name = adminSettings.CustomAuthenticationName,
-                    Icon = StringValue(adminSettings.CustomAuthenticationIcon),
-                    ButtonClass = StringValue(adminSettings.CustomAuthenticationButtonClass),
+                    Icon = SharedTools.StringValue(adminSettings.CustomAuthenticationIcon),
+                    ButtonClass = SharedTools.StringValue(adminSettings.CustomAuthenticationButtonClass),
                     Code = adminSettings.CustomAuthenticationCode,
                 };
             }
@@ -38,8 +38,8 @@ public partial class DataAccess
     {
         DataObjects.User output = new DataObjects.User();
 
-        string emailAddress = StringValue(authenticate.Username).Trim();
-        string password = StringValue(authenticate.Password).Trim();
+        string emailAddress = SharedTools.StringValue(authenticate.Username).Trim();
+        string password = SharedTools.StringValue(authenticate.Password).Trim();
 
         Guid userId = Guid.Empty;
 

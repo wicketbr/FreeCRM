@@ -126,22 +126,22 @@
         if (ChartType != null) {
             switch (ChartType) {
                 case ChartTypes.Column:
-                    seriesData = Helpers.SerializeObject(SeriesDataArrayItems);
+                    seriesData = SharedTools.SerializeObject(SeriesDataArrayItems);
                     break;
 
                 case ChartTypes.Pie:
-                    seriesData = Helpers.SerializeObject(SeriesDataItems);
+                    seriesData = SharedTools.SerializeObject(SeriesDataItems);
                     break;
 
                 case ChartTypes.LineTimeSeries:
                 case ChartTypes.ColumnTimeSeries:
                 case ChartTypes.AreaTotals:
-                    seriesData = Helpers.SerializeObject(SeriesDataXYArrayItems);
+                    seriesData = SharedTools.SerializeObject(SeriesDataXYArrayItems);
                     break;
 
                 case ChartTypes.PieWithDrilldown:
                     // Serialize both root and drilldown inputs together to detect changes
-                    seriesData = Helpers.SerializeObject(new object?[] { PieRootItems, PieDrilldownItems, PieSortDescending });
+                    seriesData = SharedTools.SerializeObject(new object?[] { PieRootItems, PieDrilldownItems, PieSortDescending });
                     break;
             }
         }

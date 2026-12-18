@@ -46,7 +46,7 @@ public partial class DataAccess: IDisposable, IDataAccess
             _databaseType = "SQLServer";
         }
 
-        if (StringValue(_databaseType).ToLower() == "inmemory") {
+        if (SharedTools.StringValue(_databaseType).ToLower() == "inmemory") {
             // A connection string is not required or used for the InMemory option,
             // so just set it to a default value if we are using the InMemory database.
             _connectionString = "InMemory";

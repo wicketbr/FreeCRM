@@ -309,7 +309,7 @@
             var getItem = await Helpers.GetOrPost<DataObjects.EmailTemplate>("api/Data/GetEmailTemplate/" + id);
             if (getItem != null) {
                 if (getItem.ActionResponse.Result) {
-                    var details = Helpers.DeserializeObject<DataObjects.EmailTemplateDetails>(getItem.Template);
+                    var details = SharedTools.DeserializeObject<DataObjects.EmailTemplateDetails>(getItem.Template);
                     if (details != null) {
                         _details = details;
                     }
@@ -378,7 +378,7 @@
             return;
         }
 
-        _template.Template = Helpers.SerializeObject(_details);
+        _template.Template = SharedTools.SerializeObject(_details);
 
         Model.Message_Saving();
 
@@ -406,7 +406,7 @@
             _details.Body = await _htmlEditor.GetHTML();
         }
 
-        _template.Template = Helpers.SerializeObject(_details);
+        _template.Template = SharedTools.SerializeObject(_details);
         
         var sent = await Helpers.GetOrPost<DataObjects.BooleanResponse>("api/Data/SendTemplateEmailTest", _template);
 
@@ -433,7 +433,7 @@
                     break;
 
                 case "saved":
-                    var updateItem = Helpers.DeserializeObject<DataObjects.EmailTemplate>(update.ObjectAsString);
+                    var updateItem = SharedTools.DeserializeObject<DataObjects.EmailTemplate>(update.ObjectAsString);
                     if (updateItem != null) {
                         _template = updateItem;
                         StateHasChanged();

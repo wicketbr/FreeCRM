@@ -116,7 +116,7 @@ public partial class DataAccess
             output = await GetUser(UserId);
         } catch (Exception ex) {
             output.ActionResponse.Messages.Add("There was an error adding a new user for " + EmailAddress + ":");
-            output.ActionResponse.Messages.AddRange(RecurseException(ex));
+            output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         return output;
@@ -132,7 +132,7 @@ public partial class DataAccess
             return output;
         } else {
             var now = DateTime.UtcNow;
-            Guid tenantId = GuidValue(rec.TenantId);
+            Guid tenantId = SharedTools.GuidValue(rec.TenantId);
             var tenantSettings = GetTenantSettings(tenantId);
 
             // First, fix or delete all relational user records
@@ -145,7 +145,7 @@ public partial class DataAccess
                     }
 
                     // Update any LastModifiedBy values for this UserId to be the Display Name
-                    string displayName = MaxStringLength(rec.FirstName + " " + rec.LastName, 100);
+                    string displayName = SharedTools.MaxStringLength(rec.FirstName + " " + rec.LastName, 100);
 
                     // {{ModuleItemStart:Appointments}}
                     await data.Database.ExecuteSqlRawAsync("DELETE FROM AppointmentUsers WHERE UserId={0}", UserId);
@@ -221,7 +221,7 @@ public partial class DataAccess
                     await data.SaveChangesAsync();
                 } catch (Exception ex) {
                     output.Messages.Add("Error Deleting Related User Records for User " + UserId.ToString() + ":");
-                    output.Messages.AddRange(RecurseException(ex));
+                    output.Messages.AddRange(SharedTools.RecurseException(ex));
                     return output;
                 }
             }
@@ -257,7 +257,7 @@ public partial class DataAccess
                 });
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting User " + UserId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -271,7 +271,7 @@ public partial class DataAccess
         var rec = await data.FileStorages.FirstOrDefaultAsync(x => x.ItemId == null && x.UserId == UserId);
         if (rec != null) {
             data.FileStorages.Remove(rec);
-            Guid tenantId = GuidValue(rec.TenantId);
+            Guid tenantId = SharedTools.GuidValue(rec.TenantId);
             try {
                 await data.SaveChangesAsync();
                 output.Result = true;
@@ -284,7 +284,7 @@ public partial class DataAccess
                 });
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Photo for UserId " + UserId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             output.Messages.Add("File '" + UserId.ToString() + "' no longer exists");
@@ -351,7 +351,7 @@ public partial class DataAccess
 
         if (output.ActionResponse.Messages.Count() == 0) {
             // Make sure this username is a valid existing user
-            var existing = await GetUser(user.TenantId, StringValue(user.Email));
+            var existing = await GetUser(user.TenantId, SharedTools.StringValue(user.Email));
             if (existing == null || !existing.ActionResponse.Result) {
                 output.ActionResponse.Messages.Add("The email address '" + user.Email + "' is not a valid local account.");
                 return output;
@@ -381,7 +381,7 @@ public partial class DataAccess
                     "<p style='font-size:2em;'>" + code + "</p>";
 
             List<string> to = new List<string>();
-            to.Add(StringValue(user.Email));
+            to.Add(SharedTools.StringValue(user.Email));
 
             var settings = GetTenantSettings(user.TenantId);
 
@@ -405,7 +405,7 @@ public partial class DataAccess
                     FirstName = existing.FirstName,
                     LastName = existing.LastName,
                     Email = existing.Email,
-                    Username = StringValue(existing.Email),
+                    Username = SharedTools.StringValue(existing.Email),
                     Password = user.Password,
                     AuthToken = CompressByteArrayString(Encrypt(code))
                 };
@@ -435,7 +435,7 @@ public partial class DataAccess
 
             if (user.Confirmation == decrypted) {
                 // Update the user's password
-                var currentUser = await GetUser(user.TenantId, StringValue(user.Email));
+                var currentUser = await GetUser(user.TenantId, SharedTools.StringValue(user.Email));
                 if (currentUser != null && currentUser.ActionResponse.Result) {
                     currentUser.Password = HashPassword(user.Password);
 
@@ -463,14 +463,14 @@ public partial class DataAccess
 
         var rec = await data.Users.FirstOrDefaultAsync(x => x.UserId == userId && x.LastLogin != null && x.LastLogin > DateTime.UtcNow.AddMinutes(-1));
         if (rec != null) {
-            var preferences = DeserializeObject<DataObjects.UserPreferences>(rec.Preferences);
+            var preferences = SharedTools.DeserializeObject<DataObjects.UserPreferences>(rec.Preferences);
             if (preferences == null) {
                 preferences = new DataObjects.UserPreferences();
             }
 
             output = new DataObjects.ActiveUser {
                 UserId = rec.UserId,
-                TenantId = GuidValue(rec.TenantId),
+                TenantId = SharedTools.GuidValue(rec.TenantId),
                 Admin = rec.Admin,
                 FirstName = rec.FirstName,
                 LastAccess = rec.LastLogin,
@@ -501,14 +501,14 @@ public partial class DataAccess
 
         if (recs != null && recs.Any()) {
             foreach (var rec in recs) {
-                var preferences = DeserializeObject<DataObjects.UserPreferences>(rec.Preferences);
+                var preferences = SharedTools.DeserializeObject<DataObjects.UserPreferences>(rec.Preferences);
                 if (preferences == null) {
                     preferences = new DataObjects.UserPreferences();
                 }
 
                 var u = new DataObjects.ActiveUser {
                     UserId = rec.UserId,
-                    TenantId = GuidValue(rec.TenantId),
+                    TenantId = SharedTools.GuidValue(rec.TenantId),
                     Admin = rec.Admin,
                     FirstName = rec.FirstName,
                     LastAccess = rec.LastLogin,
@@ -705,7 +705,7 @@ public partial class DataAccess
         }
 
         if (rec != null) {
-            var preferences = DeserializeObject<DataObjects.UserPreferences>(rec.Preferences);
+            var preferences = SharedTools.DeserializeObject<DataObjects.UserPreferences>(rec.Preferences);
             if (preferences == null) {
                 preferences = new DataObjects.UserPreferences();
             }
@@ -714,14 +714,14 @@ public partial class DataAccess
                 ActionResponse = GetNewActionResponse(true),
                 Added = rec.Added,
                 AddedBy = LastModifiedDisplayName(rec.AddedBy),
-                TenantId = GuidValue(rec.TenantId),
+                TenantId = SharedTools.GuidValue(rec.TenantId),
                 Admin = rec.Admin,
                 AppAdmin = output.AppAdmin,
                 // {{ModuleItemStart:Appointments}}
                 CanBeScheduled = rec.CanBeScheduled,
                 ManageAppointments = rec.ManageAppointments,
                 // {{ModuleItemEnd:Appointments}}
-                DepartmentId = GuidValue(rec.DepartmentId),
+                DepartmentId = SharedTools.GuidValue(rec.DepartmentId),
                 DepartmentName = rec.DepartmentId.HasValue && rec.Department != null
                     ? rec.Department.DepartmentName
                     : String.Empty,
@@ -785,7 +785,7 @@ public partial class DataAccess
             output.DisplayName = DisplayNameFromLastAndFirst(output.LastName, output.FirstName, output.Email, output.DepartmentName, output.Location);
 
             if (_inMemoryDatabase && output.DepartmentId.HasValue && String.IsNullOrEmpty(output.DepartmentName)) {
-                output.DepartmentName = GetDepartmentName(output.TenantId, GuidValue(output.DepartmentId));
+                output.DepartmentName = GetDepartmentName(output.TenantId, SharedTools.GuidValue(output.DepartmentId));
             }
 
             GetDataApp(rec, output, CurrentUser);
@@ -810,8 +810,8 @@ public partial class DataAccess
                         UserId = rec.UserId,
                         TenantId = rec.TenantId,
                         Enabled = rec.Enabled,
-                        FirstName = StringValue(rec.FirstName),
-                        LastName = StringValue(rec.LastName),
+                        FirstName = SharedTools.StringValue(rec.FirstName),
+                        LastName = SharedTools.StringValue(rec.LastName),
                     };
 
                     GetDataApp(rec, u);
@@ -1135,9 +1135,9 @@ public partial class DataAccess
             output.SortOrder = "DESC";
         }
 
-        string sortColumn = StringValue(output.Sort).ToUpper();
+        string sortColumn = SharedTools.StringValue(output.Sort).ToUpper();
 
-        var language = GetTenantLanguage(output.TenantId, StringValue(output.CultureCode));
+        var language = GetTenantLanguage(output.TenantId, SharedTools.StringValue(output.CultureCode));
 
         output.Columns = new List<DataObjects.FilterColumn> {
             new DataObjects.FilterColumn{
@@ -1404,7 +1404,7 @@ public partial class DataAccess
         }
 
         bool Ascending = true;
-        if (StringValue(output.SortOrder).ToUpper() == "DESC") {
+        if (SharedTools.StringValue(output.SortOrder).ToUpper() == "DESC") {
             Ascending = false;
         }
 
@@ -1524,7 +1524,7 @@ public partial class DataAccess
                 break;
 
             default:
-                recs = SortUsersApp(recs, StringValue(output.Sort), Ascending);
+                recs = SortUsersApp(recs, SharedTools.StringValue(output.Sort), Ascending);
                 break;
         }
 
@@ -1690,7 +1690,7 @@ public partial class DataAccess
                 foreach (var rec in u1) {
                     bool enabled = rec.Enabled;
                     if (enabled || !enabledUsersOnly) {
-                        output.Add(new DataObjects.UserTenant { UserId = rec.UserId, TenantId = GuidValue(rec.TenantId) });
+                        output.Add(new DataObjects.UserTenant { UserId = rec.UserId, TenantId = SharedTools.GuidValue(rec.TenantId) });
                     }
                 }
             }
@@ -1700,7 +1700,7 @@ public partial class DataAccess
                 foreach (var rec in u2) {
                     bool enabled = rec.Enabled;
                     if (enabled || !enabledUsersOnly) {
-                        output.Add(new DataObjects.UserTenant { UserId = rec.UserId, TenantId = GuidValue(rec.TenantId) });
+                        output.Add(new DataObjects.UserTenant { UserId = rec.UserId, TenantId = SharedTools.GuidValue(rec.TenantId) });
                     }
                 }
             }
@@ -1710,7 +1710,7 @@ public partial class DataAccess
                 foreach (var rec in u3) {
                     bool enabled = rec.Enabled;
                     if (enabled || !enabledUsersOnly) {
-                        output.Add(new DataObjects.UserTenant { UserId = rec.UserId, TenantId = GuidValue(rec.TenantId) });
+                        output.Add(new DataObjects.UserTenant { UserId = rec.UserId, TenantId = SharedTools.GuidValue(rec.TenantId) });
                     }
                 }
             }
@@ -1790,7 +1790,7 @@ public partial class DataAccess
 
     public string LastModifiedDisplayName(string? lastModifiedBy)
     {
-        string output = StringValue(lastModifiedBy);
+        string output = SharedTools.StringValue(lastModifiedBy);
 
         if (!String.IsNullOrWhiteSpace(lastModifiedBy) && lastModifiedBy.Length == 36) {
             // See if this is a Guid
@@ -1893,7 +1893,7 @@ public partial class DataAccess
                 }
             } catch (Exception ex) {
                 output.Messages.Add("Error Resetting Password:");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -1926,8 +1926,8 @@ public partial class DataAccess
                 return output;
             }
         } else {
-            originalEmail = StringValue(rec.Email);
-            originalUsername = StringValue(rec.Username);
+            originalEmail = SharedTools.StringValue(rec.Email);
+            originalUsername = SharedTools.StringValue(rec.Username);
         }
 
         if (String.IsNullOrWhiteSpace(output.Username) && !String.IsNullOrWhiteSpace(output.Email)) {
@@ -1935,16 +1935,16 @@ public partial class DataAccess
         }
 
         // If this is a new record make sure the username or email are not already in use.
-        if (newRecord || StringValue(output.Email).ToLower() != originalEmail.ToLower()) {
-            var emailInUse = await data.Users.FirstOrDefaultAsync(x => x.TenantId == output.TenantId && x.Email != null && x.Email.ToLower() == StringValue(output.Email).ToLower());
+        if (newRecord || SharedTools.StringValue(output.Email).ToLower() != originalEmail.ToLower()) {
+            var emailInUse = await data.Users.FirstOrDefaultAsync(x => x.TenantId == output.TenantId && x.Email != null && x.Email.ToLower() == SharedTools.StringValue(output.Email).ToLower());
             if (emailInUse != null) {
                 output.ActionResponse.Messages.Add("Email '" + output.Email + "' Already in use.");
                 return output;
             }
         }
 
-        if (newRecord || StringValue(output.Username).ToLower() != originalUsername.ToLower()) {
-            var usernameInUse = await data.Users.FirstOrDefaultAsync(x => x.TenantId == output.TenantId && x.Username.ToLower() == StringValue(output.Username).ToLower());
+        if (newRecord || SharedTools.StringValue(output.Username).ToLower() != originalUsername.ToLower()) {
+            var usernameInUse = await data.Users.FirstOrDefaultAsync(x => x.TenantId == output.TenantId && x.Username.ToLower() == SharedTools.StringValue(output.Username).ToLower());
             if (usernameInUse != null) {
                 output.ActionResponse.Messages.Add("Username '" + output.Username + "' Already in use.");
                 return output;
@@ -1953,47 +1953,47 @@ public partial class DataAccess
 
         rec.TenantId = output.TenantId;
 
-        output.Email = MaxStringLength(output.Email, 100);
+        output.Email = SharedTools.MaxStringLength(output.Email, 100);
         rec.Email = output.Email;
 
-        output.EmployeeId = MaxStringLength(output.EmployeeId, 50);
+        output.EmployeeId = SharedTools.MaxStringLength(output.EmployeeId, 50);
         rec.EmployeeId = output.EmployeeId;
 
-        output.FirstName = MaxStringLength(output.FirstName, 100);
+        output.FirstName = SharedTools.MaxStringLength(output.FirstName, 100);
         rec.FirstName = output.FirstName;
 
         rec.LastLogin = output.LastLogin.HasValue ? (DateTime)output.LastLogin : (DateTime?)null;
 
-        output.LastLoginSource = MaxStringLength(output.LastLoginSource, 50);
+        output.LastLoginSource = SharedTools.MaxStringLength(output.LastLoginSource, 50);
         if (!String.IsNullOrWhiteSpace(output.LastLoginSource)) {
             rec.LastLoginSource = output.LastLoginSource;
         }
 
-        output.LastName = MaxStringLength(output.LastName, 100);
+        output.LastName = SharedTools.MaxStringLength(output.LastName, 100);
         rec.LastName = output.LastName;
 
-        output.Location = MaxStringLength(output.Location, 255);
+        output.Location = SharedTools.MaxStringLength(output.Location, 255);
         rec.Location = output.Location;
 
-        output.Phone = MaxStringLength(output.Phone, 20);
+        output.Phone = SharedTools.MaxStringLength(output.Phone, 20);
         rec.Phone = output.Phone;
 
-        output.Title = MaxStringLength(output.Title, 255);
+        output.Title = SharedTools.MaxStringLength(output.Title, 255);
         rec.Title = output.Title;
 
-        output.Source = MaxStringLength(output.Source, 100);
+        output.Source = SharedTools.MaxStringLength(output.Source, 100);
         rec.Source = output.Source;
 
-        output.udf01 = MaxStringLength(output.udf01, 500);
-        output.udf02 = MaxStringLength(output.udf02, 500);
-        output.udf03 = MaxStringLength(output.udf03, 500);
-        output.udf04 = MaxStringLength(output.udf04, 500);
-        output.udf05 = MaxStringLength(output.udf05, 500);
-        output.udf06 = MaxStringLength(output.udf06, 500);
-        output.udf07 = MaxStringLength(output.udf07, 500);
-        output.udf08 = MaxStringLength(output.udf08, 500);
-        output.udf09 = MaxStringLength(output.udf09, 500);
-        output.udf10 = MaxStringLength(output.udf10, 500);
+        output.udf01 = SharedTools.MaxStringLength(output.udf01, 500);
+        output.udf02 = SharedTools.MaxStringLength(output.udf02, 500);
+        output.udf03 = SharedTools.MaxStringLength(output.udf03, 500);
+        output.udf04 = SharedTools.MaxStringLength(output.udf04, 500);
+        output.udf05 = SharedTools.MaxStringLength(output.udf05, 500);
+        output.udf06 = SharedTools.MaxStringLength(output.udf06, 500);
+        output.udf07 = SharedTools.MaxStringLength(output.udf07, 500);
+        output.udf08 = SharedTools.MaxStringLength(output.udf08, 500);
+        output.udf09 = SharedTools.MaxStringLength(output.udf09, 500);
+        output.udf10 = SharedTools.MaxStringLength(output.udf10, 500);
         rec.UDF01 = output.udf01;
         rec.UDF02 = output.udf02;
         rec.UDF03 = output.udf03;
@@ -2005,7 +2005,7 @@ public partial class DataAccess
         rec.UDF09 = output.udf09;
         rec.UDF10 = output.udf10;
 
-        output.Username = MaxStringLength(output.Username, 100);
+        output.Username = SharedTools.MaxStringLength(output.Username, 100);
         rec.Username = output.Username;
 
         rec.DepartmentId = output.DepartmentId.HasValue && output.DepartmentId != Guid.Empty ? (Guid)output.DepartmentId : null;
@@ -2057,7 +2057,7 @@ public partial class DataAccess
             });
         } catch (Exception ex) {
             output.ActionResponse.Messages.Add("Error Saving User " + output.UserId.ToString() + ":");
-            output.ActionResponse.Messages.AddRange(RecurseException(ex));
+            output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         return output;
@@ -2067,7 +2067,7 @@ public partial class DataAccess
     {
         user.ActionResponse = GetNewActionResponse();
 
-        if (GuidValue(user.TenantId) == Guid.Empty) {
+        if (SharedTools.GuidValue(user.TenantId) == Guid.Empty) {
             user.ActionResponse.Messages.Add("Invalid TenantId");
             return user;
         }
@@ -2076,7 +2076,7 @@ public partial class DataAccess
 
         bool newRecord = false;
 
-        string username = StringValue(user.Username);
+        string username = SharedTools.StringValue(user.Username);
 
         var rec = await data.Users.FirstOrDefaultAsync(x => x.TenantId == user.TenantId && x.Deleted != true && x.Username != null && x.Username.ToLower() == username.ToLower());
         if (rec == null) {
@@ -2098,13 +2098,13 @@ public partial class DataAccess
             }
         }
 
-        user.Email = MaxStringLength(user.Email, 100);
+        user.Email = SharedTools.MaxStringLength(user.Email, 100);
         rec.Email = user.Email;
 
-        user.EmployeeId = MaxStringLength(user.EmployeeId, 50);
+        user.EmployeeId = SharedTools.MaxStringLength(user.EmployeeId, 50);
         rec.EmployeeId = user.EmployeeId;
 
-        user.FirstName = MaxStringLength(user.FirstName, 100);
+        user.FirstName = SharedTools.MaxStringLength(user.FirstName, 100);
         rec.FirstName = user.FirstName;
 
         rec.LastLogin = user.LastLogin.HasValue ? (DateTime)user.LastLogin : (DateTime?)null;
@@ -2113,31 +2113,31 @@ public partial class DataAccess
             rec.LastLoginSource = user.LastLoginSource;
         }
 
-        user.LastName = MaxStringLength(user.LastName, 100);
+        user.LastName = SharedTools.MaxStringLength(user.LastName, 100);
         rec.LastName = user.LastName;
 
-        user.Location = MaxStringLength(user.Location, 255);
+        user.Location = SharedTools.MaxStringLength(user.Location, 255);
         rec.Location = user.Location;
 
-        user.Phone = MaxStringLength(user.Phone, 20);
+        user.Phone = SharedTools.MaxStringLength(user.Phone, 20);
         rec.Phone = user.Phone;
 
-        user.Title = MaxStringLength(user.Title, 255);
+        user.Title = SharedTools.MaxStringLength(user.Title, 255);
         rec.Title = user.Title;
 
-        user.Source = MaxStringLength(user.Source, 100);
+        user.Source = SharedTools.MaxStringLength(user.Source, 100);
         rec.Source = user.Source;
 
-        user.udf01 = MaxStringLength(user.udf01, 500);
-        user.udf02 = MaxStringLength(user.udf02, 500);
-        user.udf03 = MaxStringLength(user.udf03, 500);
-        user.udf04 = MaxStringLength(user.udf04, 500);
-        user.udf05 = MaxStringLength(user.udf05, 500);
-        user.udf06 = MaxStringLength(user.udf06, 500);
-        user.udf07 = MaxStringLength(user.udf07, 500);
-        user.udf08 = MaxStringLength(user.udf08, 500);
-        user.udf09 = MaxStringLength(user.udf09, 500);
-        user.udf10 = MaxStringLength(user.udf10, 500);
+        user.udf01 = SharedTools.MaxStringLength(user.udf01, 500);
+        user.udf02 = SharedTools.MaxStringLength(user.udf02, 500);
+        user.udf03 = SharedTools.MaxStringLength(user.udf03, 500);
+        user.udf04 = SharedTools.MaxStringLength(user.udf04, 500);
+        user.udf05 = SharedTools.MaxStringLength(user.udf05, 500);
+        user.udf06 = SharedTools.MaxStringLength(user.udf06, 500);
+        user.udf07 = SharedTools.MaxStringLength(user.udf07, 500);
+        user.udf08 = SharedTools.MaxStringLength(user.udf08, 500);
+        user.udf09 = SharedTools.MaxStringLength(user.udf09, 500);
+        user.udf10 = SharedTools.MaxStringLength(user.udf10, 500);
         rec.UDF01 = user.udf01;
         rec.UDF02 = user.udf02;
         rec.UDF03 = user.udf03;
@@ -2149,7 +2149,7 @@ public partial class DataAccess
         rec.UDF09 = user.udf09;
         rec.UDF10 = user.udf10;
 
-        user.Username = MaxStringLength(user.Username, 100);
+        user.Username = SharedTools.MaxStringLength(user.Username, 100);
         rec.Username = user.Username;
 
         rec.DepartmentId = user.DepartmentId.HasValue && user.DepartmentId != Guid.Empty ? (Guid)user.DepartmentId : null;
@@ -2198,7 +2198,7 @@ public partial class DataAccess
             });
         } catch (Exception ex) {
             user.ActionResponse.Messages.Add("Error Saving User " + user.UserId.ToString() + ":");
-            user.ActionResponse.Messages.AddRange(RecurseException(ex));
+            user.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         return user;
@@ -2213,12 +2213,12 @@ public partial class DataAccess
             try {
                 var tenantId = rec.TenantId;
 
-                var previousPreferences = DeserializeObject<DataObjects.UserPreferences>(rec.Preferences);
+                var previousPreferences = SharedTools.DeserializeObject<DataObjects.UserPreferences>(rec.Preferences);
                 if (previousPreferences == null) {
                     previousPreferences = new DataObjects.UserPreferences();
                 }
 
-                rec.Preferences = SerializeObject(userPreferences);
+                rec.Preferences = SharedTools.SerializeObject(userPreferences);
                 await data.SaveChangesAsync();
 
                 // Any time a user preference is saved push out the update to all clients via SignalR.
@@ -2237,7 +2237,7 @@ public partial class DataAccess
                 }
             } catch (Exception ex) {
                 output.Messages.Add("Error Saving User Preferences for User " + UserId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             output.Messages.Add("User '" + UserId.ToString() + "' Not Found");
@@ -2362,7 +2362,7 @@ public partial class DataAccess
             rec.LastLogin = DateTime.UtcNow;
 
             if (!String.IsNullOrWhiteSpace(Source)) {
-                rec.LastLoginSource = MaxStringLength(Source, 50);
+                rec.LastLoginSource = SharedTools.MaxStringLength(Source, 50);
             }
 
             await data.SaveChangesAsync();
@@ -2440,7 +2440,7 @@ public partial class DataAccess
         var appUrl = ApplicationUrl(user.TenantId);
         string websiteName = WebsiteName(appUrl);
         if (String.IsNullOrWhiteSpace(websiteName)) {
-            websiteName = StringValue(appUrl);
+            websiteName = SharedTools.StringValue(appUrl);
         }
 
         if (String.IsNullOrWhiteSpace(appUrl)) {
@@ -2472,7 +2472,7 @@ public partial class DataAccess
             "<p style='font-size:2em;'>" + code + "</p>";
 
         List<string> to = new List<string>();
-        to.Add(StringValue(user.Email));
+        to.Add(SharedTools.StringValue(user.Email));
 
         var settings = GetTenantSettings(user.TenantId);
 
@@ -2496,7 +2496,7 @@ public partial class DataAccess
                 FirstName = user.FirstName,
                 LastName = user.LastName,
                 Email = user.Email,
-                Username = StringValue(user.Email),
+                Username = SharedTools.StringValue(user.Email),
                 Password = user.Password,
                 AuthToken = CompressByteArrayString(Encrypt(code))
             };
@@ -2546,7 +2546,7 @@ public partial class DataAccess
                         ManageAppointments = false,
                         // {{ModuleItemEnd:Appointments}}
                         Deleted = false,
-                        Email = StringValue(user.Email),
+                        Email = SharedTools.StringValue(user.Email),
                         Enabled = true,
                         FirstName = user.FirstName,
                         LastModified = now,
@@ -2557,7 +2557,7 @@ public partial class DataAccess
                         Source = "Local Login Signup Form",
                         TenantId = user.TenantId,
                         UserId = Guid.NewGuid(),
-                        Username = StringValue(user.Email),
+                        Username = SharedTools.StringValue(user.Email),
                     };
 
                     SaveDataApp(u, output);
@@ -2590,7 +2590,7 @@ public partial class DataAccess
                         && (
                             (x.Username != null && x.Username != "" && x.Username.ToLower() == user.Username.ToLower())
                             ||
-                            (x.Email != null && x.Email != "" && x.Email.ToLower() == StringValue(user.Email).ToLower())
+                            (x.Email != null && x.Email != "" && x.Email.ToLower() == SharedTools.StringValue(user.Email).ToLower())
                         ));
 
                     if (rec == null) {

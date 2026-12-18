@@ -25,10 +25,10 @@
             <div>
             @foreach (var file in _files) {
                 string thumbnail = Helpers.FileThumbnail(file.Extension);
-                string title = Helpers.BytesToFileSizeLabel(file.Bytes) + " - " + file.FileName;
+                    string title = SharedTools.BytesToFileSizeLabel(file.Bytes) + " - " + file.FileName;
                 bool imageFile = false;
 
-                switch (Helpers.StringValue(file.Extension).ToUpper()) {
+                    switch (SharedTools.StringValue(file.Extension).ToUpper()) {
                     case ".GIF":
                     case ".JPG":
                     case ".PNG":

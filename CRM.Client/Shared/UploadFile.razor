@@ -156,7 +156,7 @@
             await Helpers.ConsoleLog("Error in File Upload: File '" + lastFileName + "' - " + ex.Message);
 
             var errorMessages = new List<string> { "An error occurred while uploading the file '" + lastFileName + "'." };
-            errorMessages.AddRange(Helpers.RecurseException(ex));
+            errorMessages.AddRange(SharedTools.RecurseException(ex));
 
             output.Add(new DataObjects.FileStorage {
                 ActionResponse = new DataObjects.BooleanResponse {

@@ -167,7 +167,7 @@
                 await Helpers.ValidateUrl(TenantCode);
             }
 
-            if (!_loadedData || Helpers.StringValue(Model.NavigationId) != Helpers.StringValue(id)) {
+            if (!_loadedData || SharedTools.StringValue(Model.NavigationId) != SharedTools.StringValue(id)) {
                 _loadedData = true;
 
                 // {{ModuleItemStart:Tags}}
@@ -194,7 +194,7 @@
 
         if (e != null && e.Value != null) {
             try {
-                string tagGuid = Helpers.StringValue(e.Value.ToString());
+                string tagGuid = SharedTools.StringValue(e.Value.ToString());
                 tagId = new Guid(tagGuid);
             } catch { }
         }
@@ -350,7 +350,7 @@
                     break;
 
                 case "saved":
-                    var svc = Helpers.DeserializeObject<DataObjects.Service>(update.ObjectAsString);
+                    var svc = SharedTools.DeserializeObject<DataObjects.Service>(update.ObjectAsString);
                     if (svc != null) {
                         _service = svc;
                         StateHasChanged();

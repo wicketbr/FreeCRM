@@ -744,7 +744,7 @@ public class MyClass {
                 if (String.IsNullOrWhiteSpace(ruleCSharp.Code)) {
                     errors.Add(Helpers.MissingRequiredField("CSharpCode"));
                 }
-                WorkflowItem.Rule = Helpers.SerializeObject(ruleCSharp);
+                WorkflowItem.Rule = SharedTools.SerializeObject(ruleCSharp);
                 break;
 
             case "email":
@@ -779,7 +779,7 @@ public class MyClass {
                     }
                 }
 
-                WorkflowItem.Rule = Helpers.SerializeObject(ruleEmail);
+                WorkflowItem.Rule = SharedTools.SerializeObject(ruleEmail);
                 break;
 
             case "emailapproval":
@@ -842,7 +842,7 @@ public class MyClass {
                     }
                 }
 
-                WorkflowItem.Rule = Helpers.SerializeObject(ruleEmailApproval);
+                WorkflowItem.Rule = SharedTools.SerializeObject(ruleEmailApproval);
                 break;
 
             case "filter":
@@ -857,7 +857,7 @@ public class MyClass {
                     }
                 }
 
-                WorkflowItem.Rule = Helpers.SerializeObject(ruleFilter);
+                WorkflowItem.Rule = SharedTools.SerializeObject(ruleFilter);
                 break;
 
             case "customvariable":
@@ -883,7 +883,7 @@ public class MyClass {
                     }
                 }
 
-                WorkflowItem.Rule = Helpers.SerializeObject(ruleCustomVariable);
+                WorkflowItem.Rule = SharedTools.SerializeObject(ruleCustomVariable);
                 break;
 
             case "clearcustomvariable":
@@ -894,7 +894,7 @@ public class MyClass {
                     }
                 }
 
-                WorkflowItem.Rule = Helpers.SerializeObject(ruleClearCustomVariable);
+                WorkflowItem.Rule = SharedTools.SerializeObject(ruleClearCustomVariable);
                 break;
 
             case "delete":
@@ -908,7 +908,7 @@ public class MyClass {
                     }
                 }
 
-                WorkflowItem.Rule = Helpers.SerializeObject(ruleExternalApp);
+                WorkflowItem.Rule = SharedTools.SerializeObject(ruleExternalApp);
                 break;
         }
 
@@ -994,13 +994,13 @@ public class MyClass {
     }
 
     protected void UpdateRuleObjects(){
-        var rClearCustomVariable = Helpers.DeserializeObject<DataObjects.WorkflowClearCustomVariable>(WorkflowItem.Rule);
-        var rCSharp = Helpers.DeserializeObject<DataObjects.WorkflowCSharp>(WorkflowItem.Rule);
-        var rCustomVariable = Helpers.DeserializeObject<DataObjects.WorkflowCustomVariable>(WorkflowItem.Rule);
-        var rEmail = Helpers.DeserializeObject<DataObjects.WorkflowEmail>(WorkflowItem.Rule);
-        var rEmailApproval = Helpers.DeserializeObject<DataObjects.WorkflowEmailApproval>(WorkflowItem.Rule);
-        var rExternalApp = Helpers.DeserializeObject<DataObjects.WorkflowExternalApp>(WorkflowItem.Rule);
-        var rFilter = Helpers.DeserializeObject<DataObjects.WorkflowFilter>(WorkflowItem.Rule);
+        var rClearCustomVariable = SharedTools.DeserializeObject<DataObjects.WorkflowClearCustomVariable>(WorkflowItem.Rule);
+        var rCSharp = SharedTools.DeserializeObject<DataObjects.WorkflowCSharp>(WorkflowItem.Rule);
+        var rCustomVariable = SharedTools.DeserializeObject<DataObjects.WorkflowCustomVariable>(WorkflowItem.Rule);
+        var rEmail = SharedTools.DeserializeObject<DataObjects.WorkflowEmail>(WorkflowItem.Rule);
+        var rEmailApproval = SharedTools.DeserializeObject<DataObjects.WorkflowEmailApproval>(WorkflowItem.Rule);
+        var rExternalApp = SharedTools.DeserializeObject<DataObjects.WorkflowExternalApp>(WorkflowItem.Rule);
+        var rFilter = SharedTools.DeserializeObject<DataObjects.WorkflowFilter>(WorkflowItem.Rule);
 
         if (rClearCustomVariable != null) {
             ruleClearCustomVariable = rClearCustomVariable;

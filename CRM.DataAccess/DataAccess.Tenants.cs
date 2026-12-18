@@ -109,7 +109,7 @@ public partial class DataAccess
             }
         } catch (Exception ex) {
             output.Messages.Add("An error occurred attempting to delete the tenant '" + TenantId.ToString() + "'");
-            output.Messages.AddRange(RecurseException(ex));
+            output.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         output.Result = output.Messages.Count() == 0;
@@ -155,7 +155,7 @@ public partial class DataAccess
                 await data.SaveChangesAsync();
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Logo");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
             
         }
@@ -271,9 +271,9 @@ public partial class DataAccess
             List<DataObjects.OptionPair> missing = new List<DataObjects.OptionPair>();
 
             foreach (var item in output.Phrases) {
-                var tenantItem = language.FirstOrDefault(x => StringValue(x.Id).ToLower() == StringValue(item.Id).ToLower());
+                var tenantItem = language.FirstOrDefault(x => SharedTools.StringValue(x.Id).ToLower() == SharedTools.StringValue(item.Id).ToLower());
                 if (tenantItem != null) {
-                    string value = StringValue(tenantItem.Value);
+                    string value = SharedTools.StringValue(tenantItem.Value);
                     if (item.Value != value) {
                         item.Value = value;
                         updated = true;
@@ -329,7 +329,7 @@ public partial class DataAccess
         if (rec != null) {
             output = new DataObjects.FileStorage {
                 ActionResponse = GetNewActionResponse(true),
-                TenantId = GuidValue(rec.TenantId),
+                TenantId = SharedTools.GuidValue(rec.TenantId),
                 Extension = rec.Extension,
                 Bytes = rec.Bytes.HasValue ? (long)rec.Bytes : (long?)null,
                 Deleted = rec.Deleted,
@@ -702,8 +702,8 @@ public partial class DataAccess
             }
         }
 
-        output.Name = MaxStringLength(output.Name, 200);
-        output.TenantCode = MaxStringLength(output.TenantCode, 50);
+        output.Name = SharedTools.MaxStringLength(output.Name, 200);
+        output.TenantCode = SharedTools.MaxStringLength(output.TenantCode, 50);
 
         rec.Name = output.Name;
         rec.TenantCode = output.TenantCode;
@@ -748,7 +748,7 @@ public partial class DataAccess
             }
         } catch (Exception ex) {
             output.ActionResponse.Messages.Add("Error Saving Tenant '" + output.TenantId.ToString() + "'");
-            output.ActionResponse.Messages.AddRange(RecurseException(ex));
+            output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         return output;

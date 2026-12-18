@@ -38,7 +38,7 @@ public partial class DataAccess
         }
 
         var now = DateTime.UtcNow;
-        Guid tenantId = GuidValue(rec.TenantId);
+        Guid tenantId = SharedTools.GuidValue(rec.TenantId);
         var tenantSettings = GetTenantSettings(tenantId);
 
         if (ForceDeleteImmediately || tenantSettings.DeletePreference == DataObjects.DeletePreference.Immediate) {
@@ -60,7 +60,7 @@ public partial class DataAccess
                 await data.SaveChangesAsync();
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Related Appointment Records for User " + AppointmentId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
                 return output;
             }
 
@@ -71,7 +71,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Appointment " + AppointmentId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             // Just mark the event for delete
@@ -88,7 +88,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch( Exception ex ) {
                 output.Messages.Add("Error Deleting Appointment " + AppointmentId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -120,7 +120,7 @@ public partial class DataAccess
         }
 
         var now = DateTime.UtcNow;
-        Guid tenantId = GuidValue(rec.TenantId);
+        Guid tenantId = SharedTools.GuidValue(rec.TenantId);
         var tenantSettings = GetTenantSettings(tenantId);
 
         if (ForceDeleteImmediately || tenantSettings.DeletePreference == DataObjects.DeletePreference.Immediate) {
@@ -136,7 +136,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex ) {
                 output.Messages.Add("Error Deleting Appointment Note " + AppointmentNoteId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             try {
@@ -152,7 +152,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Appointment Note " + AppointmentNoteId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -184,7 +184,7 @@ public partial class DataAccess
         }
 
         var now = DateTime.UtcNow;
-        Guid tenantId = GuidValue(rec.TenantId);
+        Guid tenantId = SharedTools.GuidValue(rec.TenantId);
         var tenantSettings = GetTenantSettings(tenantId);
 
         if (ForceDeleteImmediately || tenantSettings.DeletePreference == DataObjects.DeletePreference.Immediate) {
@@ -200,7 +200,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Appointment Service " + AppointmentServiceId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             try {
@@ -216,7 +216,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Appointment Service " + AppointmentServiceId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -285,7 +285,7 @@ public partial class DataAccess
                 foreach (var apptUser in rec.AppointmentUsers) {
                     var u = new DataObjects.AppointmentUser {
                         UserId = apptUser.UserId,
-                        AttendanceCode = StringValue(apptUser.AttendanceCode),
+                        AttendanceCode = SharedTools.StringValue(apptUser.AttendanceCode),
                         DisplayName = apptUser.User != null
                             ? apptUser.User.FirstName + " " + apptUser.User.LastName
                             : String.Empty,
@@ -344,7 +344,7 @@ public partial class DataAccess
 
         if (recs != null && recs.Any()) {
             foreach (var rec in recs) {
-                var invoiceItems = DeserializeObject<List<DataObjects.InvoiceItem>>(rec.Items);
+                var invoiceItems = SharedTools.DeserializeObject<List<DataObjects.InvoiceItem>>(rec.Items);
 
                 var i = new DataObjects.Invoice {
                     ActionResponse = GetNewActionResponse(true),
@@ -357,7 +357,7 @@ public partial class DataAccess
                         ? rec.Appointment.Title
                         : String.Empty,
                     UserId = rec.UserId,
-                    UserDisplay = LastModifiedDisplayName(GuidValue(rec.UserId).ToString()),
+                    UserDisplay = LastModifiedDisplayName(SharedTools.GuidValue(rec.UserId).ToString()),
                     Title = rec.Title,
                     InvoiceItems = invoiceItems != null && invoiceItems.Any() ? invoiceItems : new List<DataObjects.InvoiceItem>(),
                     Notes = rec.Notes,
@@ -496,7 +496,7 @@ public partial class DataAccess
                     foreach (var user in rec.AppointmentUsers) {
                         var u = new DataObjects.AppointmentUser {
                             UserId = user.UserId,
-                            AttendanceCode = StringValue(user.AttendanceCode),
+                            AttendanceCode = SharedTools.StringValue(user.AttendanceCode),
                             Fees = DecimalValue(user.Fees),
                         };
 
@@ -568,9 +568,9 @@ public partial class DataAccess
             }
         }
 
-        output.Title = MaxStringLength(output.Title, 200);
-        output.ForegroundColor = MaxStringLength(output.ForegroundColor, 100);
-        output.BackgroundColor = MaxStringLength(output.BackgroundColor, 100);
+        output.Title = SharedTools.MaxStringLength(output.Title, 200);
+        output.ForegroundColor = SharedTools.MaxStringLength(output.ForegroundColor, 100);
+        output.BackgroundColor = SharedTools.MaxStringLength(output.BackgroundColor, 100);
 
         // Convert the dates back to UTC
         output.Start = output.Start.ToUniversalTime();
@@ -621,7 +621,7 @@ public partial class DataAccess
             });
         } catch (Exception ex) {
             output.ActionResponse.Messages.Add("Error Saving Appointment " + output.AppointmentId.ToString() + ":");
-            output.ActionResponse.Messages.AddRange(RecurseException(ex));
+            output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
 
@@ -717,7 +717,7 @@ public partial class DataAccess
             });
         } catch (Exception ex) {
             output.ActionResponse.Messages.Add("Error Saving Appointment Note " + AppointmentNote.AppointmentNoteId.ToString() + ":");
-            output.ActionResponse.Messages.AddRange(RecurseException(ex));
+            output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         if (output.ActionResponse.Result) {
@@ -851,7 +851,7 @@ public partial class DataAccess
                 output.ActionResponse.Result = true;
             } catch (Exception ex) {
                 output.ActionResponse.Messages.Add("Error Updating User Attendance:");
-                output.ActionResponse.Messages.AddRange(RecurseException(ex));
+                output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             output.ActionResponse.Messages.Add("Record Not Found");

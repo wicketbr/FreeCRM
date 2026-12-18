@@ -159,7 +159,7 @@
                 await Helpers.ValidateUrl(TenantCode);
             }
 
-            if (!_loadedData || Helpers.StringValue(Model.NavigationId) != Helpers.StringValue(groupid)) {
+            if (!_loadedData || SharedTools.StringValue(Model.NavigationId) != SharedTools.StringValue(groupid)) {
                 Model.NavigationId = groupid;
                 _loadedData = true;
 
@@ -315,7 +315,7 @@
                     break;
 
                 case "saved":
-                    var group = Helpers.DeserializeObject<DataObjects.UserGroup>(update.ObjectAsString);
+                    var group = SharedTools.DeserializeObject<DataObjects.UserGroup>(update.ObjectAsString);
                     if (group != null) {
                         _userGroup = group;
                         StateHasChanged();

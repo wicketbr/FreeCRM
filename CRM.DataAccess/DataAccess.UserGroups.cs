@@ -41,7 +41,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Adding User " + UserId.ToString() + " to Group " + GroupId.ToString());
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -68,7 +68,7 @@ public partial class DataAccess
                     data.UserInGroups.RemoveRange(data.UserInGroups.Where(x => x.GroupId == GroupId));
                 } catch (Exception ex) {
                     output.Messages.Add("Error Deleting Related Data for User Group " + GroupId.ToString());
-                    output.Messages.AddRange(RecurseException(ex));
+                    output.Messages.AddRange(SharedTools.RecurseException(ex));
                     return output;
                 }
             }
@@ -100,7 +100,7 @@ public partial class DataAccess
                 }
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting User Group " + GroupId.ToString());
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             output.Messages.Add("User Group '" + GroupId.ToString() + "' No Longer Exists");
@@ -126,7 +126,7 @@ public partial class DataAccess
         }
 
         if (rec != null) {
-            var settings = DeserializeObject<DataObjects.UserGroupSettings>(rec.Settings);
+            var settings = SharedTools.DeserializeObject<DataObjects.UserGroupSettings>(rec.Settings);
             if (settings == null) {
                 settings = new DataObjects.UserGroupSettings();
             }
@@ -189,7 +189,7 @@ public partial class DataAccess
 
         if (recs != null && recs.Any()) {
             foreach (var rec in recs) {
-                var settings = DeserializeObject<DataObjects.UserGroupSettings>(rec.Settings);
+                var settings = SharedTools.DeserializeObject<DataObjects.UserGroupSettings>(rec.Settings);
                 if (settings == null) {
                     settings = new DataObjects.UserGroupSettings();
                 }
@@ -320,11 +320,11 @@ public partial class DataAccess
                 output.Name = "Users";
             }
 
-            output.Name = MaxStringLength(output.Name, 100);
+            output.Name = SharedTools.MaxStringLength(output.Name, 100);
 
             rec.Name = output.Name;
             rec.Enabled = output.Enabled;
-            rec.Settings = SerializeObject(output.Settings);
+            rec.Settings = SharedTools.SerializeObject(output.Settings);
 
             rec.LastModified = now;
 
@@ -381,7 +381,7 @@ public partial class DataAccess
 
         } catch (Exception ex) {
             output.ActionResponse.Messages.Add("Error Saving Group " + output.GroupId.ToString());
-            output.ActionResponse.Messages.AddRange(RecurseException(ex));
+            output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         return output;

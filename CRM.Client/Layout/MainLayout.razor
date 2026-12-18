@@ -342,7 +342,7 @@
                         if (redirect.ToLower().Contains("serverupdated")) {
                             // Already in the process of redirecting
                         } else {
-                            Helpers.NavigateTo("ServerUpdated?Redirect=" + Helpers.UrlEncode(redirect));
+                            Helpers.NavigateTo("ServerUpdated?Redirect=" + SharedTools.UrlEncode(redirect));
                         }
                     } else {
                         Helpers.NavigateToRoot();
@@ -492,7 +492,7 @@
             switch (update.UpdateType) {
                 // {{ModuleItemStart:Appointments}}
                 case DataObjects.SignalRUpdateType.Appointment:
-                    var appt = Helpers.DeserializeObject<DataObjects.Appointment>(update.ObjectAsString);
+                    var appt = SharedTools.DeserializeObject<DataObjects.Appointment>(update.ObjectAsString);
                     break;
                 // {{ModuleItemEnd:Appointments}}
 
@@ -505,12 +505,12 @@
 
                 // {{ModuleItemStart:EmailTemplates}}
                 case DataObjects.SignalRUpdateType.EmailTemplate:
-                    var emailTemplate = Helpers.DeserializeObject<DataObjects.EmailTemplate>(update.ObjectAsString);
+                    var emailTemplate = SharedTools.DeserializeObject<DataObjects.EmailTemplate>(update.ObjectAsString);
                     break;
                 // {{ModuleItemEnd:EmailTemplates}}
 
                 case DataObjects.SignalRUpdateType.File:
-                    var file = Helpers.DeserializeObject<DataObjects.FileStorage>(update.ObjectAsString);
+                    var file = SharedTools.DeserializeObject<DataObjects.FileStorage>(update.ObjectAsString);
                     break;
 
                 case DataObjects.SignalRUpdateType.Language:
@@ -543,7 +543,7 @@
                 case DataObjects.SignalRUpdateType.Setting:
                     switch (message) {
                         case "applicationsettingsupdate":
-                            var appSettings = Helpers.DeserializeObject<DataObjects.ApplicationSettingsUpdate>(update.ObjectAsString);
+                            var appSettings = SharedTools.DeserializeObject<DataObjects.ApplicationSettingsUpdate>(update.ObjectAsString);
                             if (appSettings != null) {
                                 Model.AppSettings = appSettings;
 
@@ -619,7 +619,7 @@
                         // {{ModuleItemEnd:Appointments}}
 
                         case "departmentgroup":
-                            var undeletedDepartmentGroup = Helpers.DeserializeObject<DataObjects.DepartmentGroup>(update.ObjectAsString);
+                            var undeletedDepartmentGroup = SharedTools.DeserializeObject<DataObjects.DepartmentGroup>(update.ObjectAsString);
                             if (undeletedDepartmentGroup != null) {
                                 var modelDepartmentGroups = Model.DepartmentGroups.ToList();
                                 modelDepartmentGroups = modelDepartmentGroups.Where(x => x.DepartmentGroupId != undeletedDepartmentGroup.DepartmentGroupId).ToList();
@@ -629,7 +629,7 @@
                             break;
 
                         case "department":
-                            var undeletedDepartment = Helpers.DeserializeObject<DataObjects.Department>(update.ObjectAsString);
+                            var undeletedDepartment = SharedTools.DeserializeObject<DataObjects.Department>(update.ObjectAsString);
                             if (undeletedDepartment != null) {
                                 var modelDepartments = Model.Departments.ToList();
                                 modelDepartments = modelDepartments.Where(x => x.DepartmentId != undeletedDepartment.DepartmentId).ToList();
@@ -640,7 +640,7 @@
 
                         // {{ModuleItemStart:EmailTemplates}}
                         case "emailtemplate":
-                            var undeletedEmailTemplate = Helpers.DeserializeObject<DataObjects.EmailTemplate>(update.ObjectAsString);
+                            var undeletedEmailTemplate = SharedTools.DeserializeObject<DataObjects.EmailTemplate>(update.ObjectAsString);
                             if (undeletedEmailTemplate != null) {
                                 var modelEmailTemplates = Model.EmailTemplates.ToList();
                                 modelEmailTemplates = modelEmailTemplates.Where(x => x.EmailTemplateId != undeletedEmailTemplate.EmailTemplateId).ToList();
@@ -655,7 +655,7 @@
 
                         // {{ModuleItemStart:Locations}}
                         case "location":
-                            var undeletedLocation = Helpers.DeserializeObject<DataObjects.Location>(update.ObjectAsString);
+                            var undeletedLocation = SharedTools.DeserializeObject<DataObjects.Location>(update.ObjectAsString);
                             if (undeletedLocation != null) {
                                 var modelLocations = Model.Locations.ToList();
                                 modelLocations = modelLocations.Where(x => x.LocationId != undeletedLocation.LocationId).ToList();
@@ -667,7 +667,7 @@
 
                         // {{ModuleItemStart:Services}}
                         case "service":
-                            var undeletedService = Helpers.DeserializeObject<DataObjects.Service>(update.ObjectAsString);
+                            var undeletedService = SharedTools.DeserializeObject<DataObjects.Service>(update.ObjectAsString);
                             if (undeletedService != null) {
                                 var modelServices = Model.Services.ToList();
                                 modelServices = modelServices.Where(x => x.ServiceId != undeletedService.ServiceId).ToList();
@@ -688,7 +688,7 @@
                             break;
 
                         case "usergroup":
-                            var undeletedUserGroup = Helpers.DeserializeObject<DataObjects.UserGroup>(update.ObjectAsString);
+                            var undeletedUserGroup = SharedTools.DeserializeObject<DataObjects.UserGroup>(update.ObjectAsString);
                             if (undeletedUserGroup != null) {
                                 var modelUserGroups = Model.UserGroups.ToList();
                                 modelUserGroups = modelUserGroups.Where(x => x.GroupId != undeletedUserGroup.GroupId).ToList();
@@ -708,7 +708,7 @@
                     break;
 
                 case DataObjects.SignalRUpdateType.User:
-                    var user = Helpers.DeserializeObject<DataObjects.User>(update.ObjectAsString);
+                    var user = SharedTools.DeserializeObject<DataObjects.User>(update.ObjectAsString);
                     if (user != null) {
                         var existingUser = Model.Users.FirstOrDefault(x => x.UserId == user.UserId);
                         if (existingUser != null) {
@@ -747,7 +747,7 @@
                     break;
 
                 case DataObjects.SignalRUpdateType.UserPreferences:
-                    var userPreferences = Helpers.DeserializeObject<DataObjects.UserPreferences>(update.ObjectAsString);
+                    var userPreferences = SharedTools.DeserializeObject<DataObjects.UserPreferences>(update.ObjectAsString);
                     if (userPreferences != null) {
                         // Update the item in the ActiveUsers list.
                         var activeUserItem2 = Model.ActiveUsers.FirstOrDefault(x => x.UserId == userId);
@@ -787,7 +787,7 @@
 
     protected async Task SavePendingUserPreferences()
     {
-        string json = Helpers.SerializeObject(Model.User.UserPreferences);
+        string json = SharedTools.SerializeObject(Model.User.UserPreferences);
 
         if (LastUserPreferencesJson != json) {
             // Initially, the LastUserPreferencesJson will be empty. Don't save on that initial load of the object.

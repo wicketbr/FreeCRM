@@ -25,7 +25,7 @@ public partial class DataAccess
                                 data.Database.ExecuteSqlRaw(step);
                             } catch (Exception ex) {
                                 output.Messages.Add("Error Executing Migration " + migration.MigrationId.ToString());
-                                output.Messages.AddRange(RecurseException(ex));
+                                output.Messages.AddRange(SharedTools.RecurseException(ex));
                             }
                         }
                     }

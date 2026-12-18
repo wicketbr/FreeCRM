@@ -94,7 +94,7 @@ namespace CRM.Server.Controllers
 
                 if (!String.IsNullOrEmpty(cs)) {
                     var appSettingsPath = Path.Combine(System.IO.Directory.GetCurrentDirectory(), "appsettings.json");
-                    var json = da.StringValue(System.IO.File.ReadAllText(appSettingsPath));
+                    var json = SharedTools.StringValue(System.IO.File.ReadAllText(appSettingsPath));
 
                     var jsonObject = System.Text.Json.Nodes.JsonNode.Parse(json, new System.Text.Json.Nodes.JsonNodeOptions { PropertyNameCaseInsensitive = true });
                     if (jsonObject != null) {
@@ -102,7 +102,7 @@ namespace CRM.Server.Controllers
 
                         var dbType = obj["DatabaseType"];
                         if (dbType != null) {
-                            dbType.ReplaceWith<string>(da.StringValue(csConfig.DatabaseType));
+                            dbType.ReplaceWith<string>(SharedTools.StringValue(csConfig.DatabaseType));
                         }
 
                         var csAppData = obj["ConnectionStrings"]?["AppData"];

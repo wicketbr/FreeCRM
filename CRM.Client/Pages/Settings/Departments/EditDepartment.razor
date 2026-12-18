@@ -136,7 +136,7 @@
                 await Helpers.ValidateUrl(TenantCode);
             }
 
-            if (!_loadedData || Helpers.StringValue(Model.NavigationId) != Helpers.StringValue(departmentid)) {
+            if (!_loadedData || SharedTools.StringValue(Model.NavigationId) != SharedTools.StringValue(departmentid)) {
                 _loadedData = true;
                 await LoadData();
             }
@@ -265,7 +265,7 @@
                     break;
 
                 case "saved":
-                    var dept = Helpers.DeserializeObject<DataObjects.Department>(update.ObjectAsString);
+                    var dept = SharedTools.DeserializeObject<DataObjects.Department>(update.ObjectAsString);
                     if (dept != null) {
                         _dept = dept;
                         StateHasChanged();

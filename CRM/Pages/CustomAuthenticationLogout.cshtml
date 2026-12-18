@@ -52,7 +52,7 @@
         // If not enabled on the admin tenant see if this tenant has the custom options.
         if (tenant.TenantSettings.LoginOptions != null && tenant.TenantSettings.LoginOptions.Contains("custom")) {
             allowCustomAuth = true;
-            customCode = data.StringValue(tenant.TenantSettings.CustomAuthenticationCode);
+            customCode = CRM.SharedTools.StringValue(tenant.TenantSettings.CustomAuthenticationCode);
         }
     }
 

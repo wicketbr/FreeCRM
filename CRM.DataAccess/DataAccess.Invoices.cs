@@ -26,7 +26,7 @@ public partial class DataAccess
         }
 
         var now = DateTime.UtcNow;
-        Guid tenantId = GuidValue(rec.TenantId);
+        Guid tenantId = SharedTools.GuidValue(rec.TenantId);
         var tenantSettings = GetTenantSettings(tenantId);
 
         if (ForceDeleteImmediately || tenantSettings.DeletePreference == DataObjects.DeletePreference.Immediate) {
@@ -43,7 +43,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Invoice " + InvoiceId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             try {
@@ -59,7 +59,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Invoice " + InvoiceId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -94,7 +94,7 @@ public partial class DataAccess
         }
 
         if (rec != null) {
-            var invoiceItems = DeserializeObject<List<DataObjects.InvoiceItem>>(rec.Items);
+            var invoiceItems = SharedTools.DeserializeObject<List<DataObjects.InvoiceItem>>(rec.Items);
 
             output = new DataObjects.Invoice { 
                 ActionResponse = GetNewActionResponse(true),
@@ -157,7 +157,7 @@ public partial class DataAccess
 
         if (recs != null && recs.Any()) {
             foreach (var rec in recs) {
-                var invoiceItems = DeserializeObject<List<DataObjects.InvoiceItem>>(rec.Items);
+                var invoiceItems = SharedTools.DeserializeObject<List<DataObjects.InvoiceItem>>(rec.Items);
 
                 var i = new DataObjects.Invoice {
                     ActionResponse = GetNewActionResponse(true),
@@ -203,7 +203,7 @@ public partial class DataAccess
         output.ActionResponse = GetNewActionResponse();
         output.Records = null;
 
-        var language = GetTenantLanguage(output.TenantId, StringValue(output.CultureCode));
+        var language = GetTenantLanguage(output.TenantId, SharedTools.StringValue(output.CultureCode));
 
         output.Columns = new List<DataObjects.FilterColumn> {
             new DataObjects.FilterColumn { 
@@ -359,11 +359,11 @@ public partial class DataAccess
         }
 
         bool Ascending = true;
-        if (StringValue(output.SortOrder).ToUpper() == "DESC") {
+        if (SharedTools.StringValue(output.SortOrder).ToUpper() == "DESC") {
             Ascending = false;
         }
 
-        switch (StringValue(output.Sort).ToUpper()) {
+        switch (SharedTools.StringValue(output.Sort).ToUpper()) {
             case "TITLE":
                 recs = Ascending
                     ? recs.OrderBy(x => x.Title).ThenBy(x => x.InvoiceCreated)
@@ -460,7 +460,7 @@ public partial class DataAccess
             List<DataObjects.Invoice> records = new List<DataObjects.Invoice>();
 
             foreach (var rec in recs) {
-                var invoiceItems = DeserializeObject<List<DataObjects.InvoiceItem>>(rec.Items);
+                var invoiceItems = SharedTools.DeserializeObject<List<DataObjects.InvoiceItem>>(rec.Items);
 
                 var u = new DataObjects.Invoice {
                     ActionResponse = GetNewActionResponse(true),
@@ -562,7 +562,7 @@ public partial class DataAccess
 
         if (recs != null && recs.Any()) {
             foreach (var rec in recs) {
-                var invoiceItems = DeserializeObject<List<DataObjects.InvoiceItem>>(rec.Items);
+                var invoiceItems = SharedTools.DeserializeObject<List<DataObjects.InvoiceItem>>(rec.Items);
 
                 var i = new DataObjects.Invoice {
                     ActionResponse = GetNewActionResponse(true),
@@ -617,7 +617,7 @@ public partial class DataAccess
 
         if (recs != null && recs.Any()) {
             foreach (var rec in recs) {
-                var invoiceItems = DeserializeObject<List<DataObjects.InvoiceItem>>(rec.Items);
+                var invoiceItems = SharedTools.DeserializeObject<List<DataObjects.InvoiceItem>>(rec.Items);
 
                 var i = new DataObjects.Invoice {
                     ActionResponse = GetNewActionResponse(true),
@@ -693,9 +693,9 @@ public partial class DataAccess
             }
         }
 
-        output.InvoiceNumber = MaxStringLength(output.InvoiceNumber, 100);
-        output.PONumber = MaxStringLength(output.PONumber, 100);
-        output.Title = MaxStringLength(output.Title, 255);
+        output.InvoiceNumber = SharedTools.MaxStringLength(output.InvoiceNumber, 100);
+        output.PONumber = SharedTools.MaxStringLength(output.PONumber, 100);
+        output.Title = SharedTools.MaxStringLength(output.Title, 255);
 
         // {{ModuleItemStart:Appointments}}
         rec.AppointmentId = output.AppointmentId;
@@ -704,7 +704,7 @@ public partial class DataAccess
         rec.PONumber = output.PONumber;
         rec.UserId = output.UserId;
         rec.Title = output.Title;
-        rec.Items = SerializeObject(output.InvoiceItems);
+        rec.Items = SharedTools.SerializeObject(output.InvoiceItems);
         rec.Notes = output.Notes;
         rec.InvoiceDueDate = output.InvoiceDueDate;
         rec.InvoiceSendDate = output.InvoiceSendDate;
@@ -743,7 +743,7 @@ public partial class DataAccess
             });
         } catch (Exception ex) {
             output.ActionResponse.Messages.Add("Error Saving Invoice " + output.InvoiceId.ToString() + ":");
-            output.ActionResponse.Messages.AddRange(RecurseException(ex));
+            output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         return output;

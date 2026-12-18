@@ -29,7 +29,7 @@ public partial class DataAccess
         if (rec == null) {
             output.Messages.Add("Error Deleting Department " + DepartmentId.ToString() + " - Record No Longer Exists");
         } else {
-            Guid tenantId = GuidValue(rec.TenantId);
+            Guid tenantId = SharedTools.GuidValue(rec.TenantId);
             var tenantSettings = GetTenantSettings(tenantId);
 
             // First, delete related data
@@ -50,7 +50,7 @@ public partial class DataAccess
                     }
                 } catch (Exception ex) {
                     output.Messages.Add("Error Deleting Related Department Records for Department " + DepartmentId.ToString() + ":");
-                    output.Messages.AddRange(RecurseException(ex));
+                    output.Messages.AddRange(SharedTools.RecurseException(ex));
                     return output;
                 }
             }
@@ -85,7 +85,7 @@ public partial class DataAccess
                 }
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Department " + DepartmentId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -105,8 +105,8 @@ public partial class DataAccess
             output.Messages.Add("Error Deleting DepartmentGroup " + DepartmentGroupId.ToString() + " - Record No Longer Exists");
         } else {
             // First, delete related data
-            Guid tenantId = GuidValue(rec.TenantId);
-            var tenantSettings = GetTenantSettings(GuidValue(rec.TenantId));
+            Guid tenantId = SharedTools.GuidValue(rec.TenantId);
+            var tenantSettings = GetTenantSettings(SharedTools.GuidValue(rec.TenantId));
 
             if (ForceDeleteImmediately || tenantSettings.DeletePreference == DataObjects.DeletePreference.Immediate) {
                 var deleteAppRecords = await DeleteRecordsApp(rec, CurrentUser);
@@ -125,7 +125,7 @@ public partial class DataAccess
                     }
                 } catch (Exception ex) {
                     output.Messages.Add("Error Deleting Related Department Records for DepartmentGroup " + DepartmentGroupId.ToString() + ":");
-                    output.Messages.AddRange(RecurseException(ex));
+                    output.Messages.AddRange(SharedTools.RecurseException(ex));
                     return output;
                 }
             }
@@ -160,7 +160,7 @@ public partial class DataAccess
                 }
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting DepartmentGroup " + DepartmentGroupId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -173,8 +173,8 @@ public partial class DataAccess
 
         EFModels.EFModels.Department? rec = null;
 
-        string department = StringValue(Department).ToLower();
-        string location = StringValue(Location).ToLower();
+        string department = SharedTools.StringValue(Department).ToLower();
+        string location = SharedTools.StringValue(Location).ToLower();
 
         // First, try and match on both Department and Location.
         if (!String.IsNullOrWhiteSpace(department) && !String.IsNullOrWhiteSpace(location)) {
@@ -280,7 +280,7 @@ public partial class DataAccess
                 DepartmentGroupName = rec.DepartmentGroupName,
                 Deleted = rec.Deleted,
                 DeletedAt = rec.DeletedAt,
-                TenantId = GuidValue(rec.TenantId),
+                TenantId = SharedTools.GuidValue(rec.TenantId),
                 LastModified = rec.LastModified,
                 LastModifiedBy = LastModifiedDisplayName(rec.LastModifiedBy),
             };
@@ -363,7 +363,7 @@ public partial class DataAccess
                     Added = rec.Added,
                     AddedBy = LastModifiedDisplayName(rec.AddedBy),
                     DepartmentId = rec.DepartmentId,
-                    TenantId = GuidValue(rec.TenantId),
+                    TenantId = SharedTools.GuidValue(rec.TenantId),
                     DepartmentName = rec.DepartmentName,
                     Enabled = rec.Enabled,
                     Deleted = rec.Deleted,
@@ -387,7 +387,7 @@ public partial class DataAccess
         var output = department;
         output.ActionResponse = GetNewActionResponse();
 
-        if (GuidValue(output.TenantId) != Guid.Empty) {
+        if (SharedTools.GuidValue(output.TenantId) != Guid.Empty) {
             DateTime now = DateTime.UtcNow;
 
             bool newRecord = false;
@@ -407,11 +407,11 @@ public partial class DataAccess
                 }
             }
 
-            output.DepartmentName = MaxStringLength(output.DepartmentName, 100);
-            output.ActiveDirectoryNames = MaxStringLength(output.ActiveDirectoryNames, 100);
+            output.DepartmentName = SharedTools.MaxStringLength(output.DepartmentName, 100);
+            output.ActiveDirectoryNames = SharedTools.MaxStringLength(output.ActiveDirectoryNames, 100);
 
-            rec.TenantId = GuidValue(output.TenantId);
-            rec.DepartmentName = StringValue(output.DepartmentName);
+            rec.TenantId = SharedTools.GuidValue(output.TenantId);
+            rec.DepartmentName = SharedTools.StringValue(output.DepartmentName);
             rec.ActiveDirectoryNames = output.ActiveDirectoryNames;
             rec.Enabled = output.Enabled;
             rec.DepartmentGroupId = output.DepartmentGroupId;
@@ -445,7 +445,7 @@ public partial class DataAccess
                 });
             } catch (Exception ex) {
                 output.ActionResponse.Messages.Add("Error Saving Department " + output.DepartmentId.ToString());
-                output.ActionResponse.Messages.AddRange(RecurseException(ex));
+                output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             output.ActionResponse.Messages.Add("Invalid DepartmentId");
@@ -459,7 +459,7 @@ public partial class DataAccess
         var output = departmentGroup;
         output.ActionResponse = GetNewActionResponse();
 
-        if (GuidValue(output.TenantId) != Guid.Empty) {
+        if (SharedTools.GuidValue(output.TenantId) != Guid.Empty) {
             DateTime now = DateTime.UtcNow;
 
             bool newRecord = false;
@@ -480,7 +480,7 @@ public partial class DataAccess
                 }
             }
 
-            output.DepartmentGroupName = MaxStringLength(output.DepartmentGroupName, 200);
+            output.DepartmentGroupName = SharedTools.MaxStringLength(output.DepartmentGroupName, 200);
 
             rec.DepartmentGroupName = output.DepartmentGroupName;
             rec.LastModified = now;
@@ -513,7 +513,7 @@ public partial class DataAccess
                 });
             } catch (Exception ex) {
                 output.ActionResponse.Messages.Add("Error Saving DepartmentGroup " + output.DepartmentGroupId.ToString());
-                output.ActionResponse.Messages.AddRange(RecurseException(ex));
+                output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             output.ActionResponse.Messages.Add("Invalid DepartmentId");

@@ -431,7 +431,7 @@
                     break;
 
                 case "saved":
-                    var appt = Helpers.DeserializeObject<DataObjects.Appointment>(update.ObjectAsString);
+                    var appt = SharedTools.DeserializeObject<DataObjects.Appointment>(update.ObjectAsString);
                     if (appt != null) {
                         await AddAppointmentToList(appt);
                     }

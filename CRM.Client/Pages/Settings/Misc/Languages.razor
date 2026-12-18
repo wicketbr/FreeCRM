@@ -389,7 +389,7 @@
             var dup = Helpers.DuplicateObject<DataObjects.Language>(Model.DefaultLanguage);
             if (dup != null) {
                 dup.TenantId = Guid.Empty;
-                output = Helpers.SerializeObject(dup);
+                output = SharedTools.SerializeObject(dup);
             }
 
             return output;
@@ -515,7 +515,7 @@
 
         if (languageItem != null) {
             _editingItem = item.key;
-            _value = Helpers.StringValue(languageItem.Value);
+            _value = SharedTools.StringValue(languageItem.Value);
 
             StateHasChanged();
             await Helpers.DelayedFocus("edit-language-item");
@@ -542,7 +542,7 @@
             var dup = Helpers.DuplicateObject<DataObjects.Language>(_language);
             if (dup != null) {
                 dup.TenantId = Guid.Empty;
-                var currentLanguageJson = Helpers.SerializeObject(dup);
+                var currentLanguageJson = SharedTools.SerializeObject(dup);
                 output = DefaultLanguageJson == currentLanguageJson;
             }
             

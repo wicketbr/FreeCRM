@@ -51,7 +51,7 @@ public static class WorkflowEngine
                 return;
             }
 
-            if (Helpers.GuidValue(workflow.ParentWorkflowId) != Guid.Empty) {
+            if (SharedTools.GuidValue(workflow.ParentWorkflowId) != Guid.Empty) {
                 // This item has a parent, so remove the reference in the parent.
                 var parentWorkflow = GetWorkflow(workflow.ParentWorkflowId, workflows, orphans);
                 if (parentWorkflow != null) {
@@ -386,7 +386,7 @@ public static class WorkflowEngine
 
             string id = workflow.WorkflowId.ToString();
 
-            if (!orphan && Helpers.GuidValue(workflow.ParentWorkflowId) == Guid.Empty) {
+            if (!orphan && SharedTools.GuidValue(workflow.ParentWorkflowId) == Guid.Empty) {
                 output.AppendLine("S-->" + id + ";");
                 output.AppendLine("");
                 _workflowLinkCount++;
@@ -719,7 +719,7 @@ public static class WorkflowEngine
         if (_workflowRenderMode == DataObjects.WorkflowRenderMode.Editor) {
             output += "<div class='right'>";
 
-            if (orphan || Helpers.GuidValue(workflow.ParentWorkflowId) != Guid.Empty) {
+            if (orphan || SharedTools.GuidValue(workflow.ParentWorkflowId) != Guid.Empty) {
                 // Not the start node
                 output += Helpers.DotNetHelperCallbackButton(
                     id + "-move",

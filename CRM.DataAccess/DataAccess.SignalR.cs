@@ -21,14 +21,14 @@ public partial class DataAccess
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
         if (update.Object != null && String.IsNullOrWhiteSpace(update.ObjectAsString)) {
-            update.ObjectAsString = SerializeObject(update.Object);
+            update.ObjectAsString = SharedTools.SerializeObject(update.Object);
         }
 
         if (update.UserId.HasValue && String.IsNullOrWhiteSpace(update.UserDisplayName)) {
             update.UserDisplayName = LastModifiedDisplayName(update.UserId.ToString());
         }
 
-        string updateData = SerializeObject(update);
+        string updateData = SharedTools.SerializeObject(update);
 
         await client.PostAsync(baseURL + "api/Data/SignalRUpdate/",
             new StringContent(updateData, System.Text.Encoding.UTF8, "application/json"));

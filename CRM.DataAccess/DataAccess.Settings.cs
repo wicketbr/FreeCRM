@@ -96,9 +96,9 @@ public partial class DataAccess
         }
 
         // Now, return the value based on the type of setting
-        string value = StringValue(rec.SettingText);
+        string value = SharedTools.StringValue(rec.SettingText);
 
-        switch (StringValue(rec.SettingType).ToLower()) {
+        switch (SharedTools.StringValue(rec.SettingType).ToLower()) {
             case "boolean":
             case "bool":
                 bool boolOut = value.ToLower() == "true";
@@ -214,7 +214,7 @@ public partial class DataAccess
                                 value = decrypted;
                             }
 
-                            var d = DeserializeObject<T>(value);
+                            var d = SharedTools.DeserializeObject<T>(value);
                             if (d != null) {
                                 output = (T)(object)d;
                             }
@@ -270,7 +270,7 @@ public partial class DataAccess
 
                     case DataObjects.SettingType.Object:
                         if (!String.IsNullOrEmpty(value)) {
-                            var d = DeserializeObject<T>(value);
+                            var d = SharedTools.DeserializeObject<T>(value);
                             if (d != null) {
                                 output = (T)(object)d;
                             }
@@ -370,16 +370,16 @@ public partial class DataAccess
                         // Only encrypt the value if it's not already encrypted. This can be tested
                         // by attempting to decrypt the current value. If that returns a valid string
                         // then this value is already encrypted, so just store it.
-                        string decrypted = Decrypt(StringValue(setting.SettingText));
+                        string decrypted = Decrypt(SharedTools.StringValue(setting.SettingText));
                         if (String.IsNullOrEmpty(decrypted)) {
-                            string encrypted = Encrypt(StringValue(setting.SettingText));
+                            string encrypted = Encrypt(SharedTools.StringValue(setting.SettingText));
                             if (!String.IsNullOrWhiteSpace(encrypted)) {
                                 rec.SettingText = encrypted;
                             } else {
                                 rec.SettingText = String.Empty;
                             }
                         } else {
-                            rec.SettingText = StringValue(setting.SettingText);
+                            rec.SettingText = SharedTools.StringValue(setting.SettingText);
                         }
                         break;
 
@@ -402,7 +402,7 @@ public partial class DataAccess
 
                         // Clear tenant cache
                         if (TenantId != null) {
-                            ClearTenantCache(GuidValue(TenantId));
+                            ClearTenantCache(SharedTools.GuidValue(TenantId));
                         }
 
                         await SignalRUpdate(new DataObjects.SignalRUpdate {
@@ -414,7 +414,7 @@ public partial class DataAccess
                         });
                     } catch (Exception ex) {
                         output.ActionResponse.Messages.Add("Error Saving Setting " + setting.SettingName);
-                        output.ActionResponse.Messages.AddRange(RecurseException(ex));
+                        output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
                     }
                 }
             } else {
@@ -485,7 +485,7 @@ public partial class DataAccess
             case DataObjects.SettingType.EncryptedObject:
                 rec.SettingType = "EncryptedObject";
                 if (Value != null) {
-                    rec.SettingText = Encrypt(SerializeObject(Value));
+                    rec.SettingText = Encrypt(SharedTools.SerializeObject(Value));
                 } else {
                     rec.SettingText = String.Empty;
                 }
@@ -553,7 +553,7 @@ public partial class DataAccess
             case DataObjects.SettingType.Object:
                 rec.SettingType = "Object";
                 if (Value != null) {
-                    rec.SettingText = SerializeObject(Value);
+                    rec.SettingText = SharedTools.SerializeObject(Value);
                 } else {
                     rec.SettingText = String.Empty;
                 }
@@ -583,7 +583,7 @@ public partial class DataAccess
             output.Result = true;
         } catch (Exception ex) {
             output.Messages.Add("An error occurred while " + (newRecord ? "adding" : "updating") + " the setting " + SettingName);
-            output.Messages.AddRange(RecurseException(ex));
+            output.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         if (output.Result) {

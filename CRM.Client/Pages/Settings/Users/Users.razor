@@ -537,8 +537,8 @@
                     dataElementName += Convert.ToString(o);
                 } catch { }
                 if (!String.IsNullOrWhiteSpace(dataElementName)) {
-                    string currentSort = Helpers.StringValue(Filter.Sort);
-                    string currentDirection = Helpers.StringValue(Filter.SortOrder);
+                    string currentSort = SharedTools.StringValue(Filter.Sort);
+                    string currentDirection = SharedTools.StringValue(Filter.SortOrder);
 
                     if (currentSort.ToLower() == dataElementName.ToLower()) {
                         if (currentDirection.ToUpper() == "ASC") {

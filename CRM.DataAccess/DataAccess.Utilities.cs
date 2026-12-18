@@ -14,8 +14,6 @@ public partial interface IDataAccess
     string ApplicationUrl(Microsoft.AspNetCore.Http.HttpContext? context);
     string AppName { get; }
     bool BooleanValue(bool? value);
-    string BytesToFileSizeLabel(long? bytes, List<string>? labels = null);
-    string CleanHtml(string? html);
     IConfigurationHelper? ConfigurationHelper { get; }
     string ConnectionString(bool full = false);
     string ConnectionStringReport(string input);
@@ -29,19 +27,15 @@ public partial interface IDataAccess
     string? CurrentUserIdString(DataObjects.User? user);
     EFDataModel Data { get; }
     string DatabaseType { get; }
-    DateTime? DateOnlyToDateTime(DateOnly? dateOnly);
-    public DateOnly? DateTimeToDateOnly(DateTime? dateTime);
     decimal DecimalValue(decimal? value);
     public string DefaultTenantCode { get; }
     Task<DataObjects.BooleanResponse> DeleteAllPendingDeletedRecords(Guid TenantId);
     Task<DataObjects.BooleanResponse> DeleteAllPendingDeletedRecords(Guid TenantId, DateTime OlderThan);
     Task<DataObjects.BooleanResponse> DeletePendingDeletedRecords();
     Task<DataObjects.BooleanResponse> DeleteRecordImmediately(string? Type, Guid RecordId, DataObjects.User CurrentUser);
-    T? DeserializeObject<T>(string? SerializedObject);
     T? DeserializeObjectFromXmlOrJson<T>(string? SerializedObject);
     T? DuplicateObject<T>(object? o);
     string? FixedReplyEmailAddress { get; }
-    string FormatStringAsGuid(string input);
     string GenerateRandomCode(int Length);
     DataObjects.AuthenticationProviders GetAuthenticationProviders();
     DataObjects.BlazorDataModelLoader GetBlazorDataModel();
@@ -52,12 +46,6 @@ public partial interface IDataAccess
     string GetFullUrl();
     string GetFullUrlWithoutQuerystring();
     DataObjects.BooleanResponse GetNewActionResponse(bool result = false, string? message = null);
-    Guid GuidFromNumber(int number);
-    Guid GuidFromNumber(long number);
-    Guid GuidFromNumber(double number);
-    int GuidToInt(Guid? guid);
-    T? GuidToNumber<T>(Guid? guid);
-    Guid GuidValue(Guid? guid);
     string HashPassword(string? password);
     public bool HashPasswordValidate(string? password, string? hashedPassword);
     string HtmlToPlainText(string html);
@@ -65,8 +53,6 @@ public partial interface IDataAccess
     double NowFromUnixEpoch();
     List<string> MessageToListOfString(string message);
     string QueryStringValue(string valueName);
-    List<string> RecurseException(Exception ex, bool ShowExceptionType = true);
-    string RecurseExceptionAsString(Exception ex, bool ShowExceptionType = true);
     void Redirect(string url);
     DateOnly Released { get; }
     object RemoveSensitiveData(object o);
@@ -76,19 +62,15 @@ public partial interface IDataAccess
     DataObjects.BooleanResponse SendEmail(DataObjects.EmailMessage message, DataObjects.MailServerConfig? config = null);
     string Serialize_ObjectToXml(object o, bool OmitXmlDeclaration = true);
     T? Serialize_XmlToObject<T>(string? xml);
-    string SerializeObject(object? Object);
     void SetAuthenticationProviders(DataObjects.AuthenticationProviders? authenticationProviders);
     void SetHttpContext(Microsoft.AspNetCore.Http.HttpContext? context);
     void SetHttpRequest(Microsoft.AspNetCore.Http.HttpRequest? request);
     void SetHttpResponse(Microsoft.AspNetCore.Http.HttpResponse? response);
     Guid StringToGuid(string? input);
-    string StringValue(string? input);
     bool TokenAutoRenew { get; }
     Task<DataObjects.BooleanResponse> UndeleteRecord(string? Type, Guid RecordId, DataObjects.User CurrentUser);
     string UniqueId { get; }
     void UpdateApplicationURL(string? url);
-    string UrlDecode(string? input);
-    string UrlEncode(string? input);
     bool UseBackgroundService { get; }
     bool UseTenantCodeInUrl { get; }
     string Version { get; }
@@ -121,7 +103,7 @@ public partial class DataAccess
                 return ConfigurationHelper.ApplicationUrl;
             }
 
-            string output = StringValue(CacheStore.GetCachedItem<string>(Guid.Empty, "ApplicationURL"));
+            string output = SharedTools.StringValue(CacheStore.GetCachedItem<string>(Guid.Empty, "ApplicationURL"));
 
             if (String.IsNullOrWhiteSpace(output)) {
                 output += GetSetting<string>("ApplicationURL", DataObjects.SettingType.Text);
@@ -138,11 +120,11 @@ public partial class DataAccess
             return ApplicationURL;
         }
 
-        string output = StringValue(CacheStore.GetCachedItem<string>(TenantId.Value, "ApplicationURL"));
+        string output = SharedTools.StringValue(CacheStore.GetCachedItem<string>(TenantId.Value, "ApplicationURL"));
 
         if (String.IsNullOrWhiteSpace(output)) {
             var tenantSettings = GetTenantSettings(TenantId.Value);
-            output = StringValue(tenantSettings.ApplicationUrl);
+            output = SharedTools.StringValue(tenantSettings.ApplicationUrl);
 
             if (!String.IsNullOrWhiteSpace(output)) {
                 CacheStore.SetCacheItem(TenantId.Value, "ApplicationURL", output);
@@ -223,67 +205,6 @@ public partial class DataAccess
     public bool BooleanValue(bool? value)
     {
         bool output = value.HasValue ? (bool)value : false;
-        return output;
-    }
-
-    public string BytesToFileSizeLabel(long? bytes, List<string>? labels = null)
-    {
-        string output = String.Empty;
-
-        if (labels == null || labels.Count() < 4) {
-            labels = new List<string> { "b", "kb", "m", "gb" };
-        }
-
-        if (bytes > 0) {
-            if (bytes < 1024) {
-                output = ((int)bytes).ToString() + labels[0];
-            } else if (bytes < (1024 * 1024)) {
-                output = ((int)(bytes / 1024)).ToString() + labels[1];
-            } else if (bytes < (1024 * 1024 * 1024)) {
-                output = ((int)(bytes / 1024 / 1024)).ToString() + labels[2];
-            } else if (bytes < (1099511627776)) {
-                output = ((int)(bytes / 1024 / 1024 / 1024)).ToString() + labels[3];
-            }
-        }
-
-        return output;
-    }
-
-    public string CleanHtml(string? html)
-    {
-        string output = StringValue(html);
-
-        if (!String.IsNullOrWhiteSpace(output)) {
-            // First, if there are body tags only get the text in between the start and end tag.
-            int BodyStart = output.ToLower().IndexOf("<body");
-            int BodyEnd = output.ToLower().IndexOf("</body");
-            if (BodyStart > -1 && BodyEnd > -1) {
-                BodyStart = output.IndexOf(">", BodyStart + 1);
-                if (BodyStart > -1) {
-                    output = output.Substring(BodyStart + 1, (BodyEnd - BodyStart - 1));
-                }
-            }
-
-            // Next, remove any style tags
-            int Safety = 0;
-            int StyleStart = output.ToLower().IndexOf("<style");
-            while (StyleStart > -1) {
-                Safety++;
-                if (Safety > 100) {
-                    return output;
-                }
-                int StyleEnd = output.ToLower().IndexOf("</style");
-                if (StyleStart > -1 && StyleEnd > -1) {
-                    StyleEnd = output.IndexOf(">", StyleEnd + 1);
-                    if (StyleEnd > -1) {
-                        string style = output.Substring(StyleStart, (StyleEnd - StyleStart + 1));
-                        output = output.Replace(style, "");
-                    }
-                }
-                StyleStart = output.ToLower().IndexOf("<style>");
-            }
-        }
-
         return output;
     }
 
@@ -583,27 +504,6 @@ public partial class DataAccess
         }
     }
 
-    public DateTime? DateOnlyToDateTime(DateOnly? dateOnly)
-    {
-        DateTime? output = null;
-
-        if (dateOnly.HasValue) {
-            output = dateOnly.Value.ToDateTime(TimeOnly.Parse("12:00:00 PM"));
-        }
-
-        return output;
-    }
-
-    public DateOnly? DateTimeToDateOnly(DateTime? dateTime)
-    {
-        DateOnly? output = null;
-
-        if (dateTime.HasValue) {
-            output = DateOnly.FromDateTime(dateTime.Value);
-        }
-
-        return output;
-    }
 
     public decimal DecimalValue(decimal? value)
     {
@@ -678,7 +578,7 @@ public partial class DataAccess
 
     public string DefaultTenantCode {
         get {
-            string output = StringValue(CacheStore.GetCachedItem<string>(Guid.Empty, "DefaultTenantCode"));
+            string output = SharedTools.StringValue(CacheStore.GetCachedItem<string>(Guid.Empty, "DefaultTenantCode"));
 
             if (String.IsNullOrWhiteSpace(output)) {
                 output += GetSetting<string>("DefaultTenantCode", DataObjects.SettingType.Text);
@@ -877,7 +777,7 @@ public partial class DataAccess
             }
         } catch (Exception ex) {
             errors.Add("Error Deleting Records:");
-            errors.AddRange(RecurseException(ex));
+            errors.AddRange(SharedTools.RecurseException(ex));
         }
 
         output.Messages.AddRange(errors);
@@ -996,22 +896,6 @@ public partial class DataAccess
         return output;
     }
 
-    public T? DeserializeObject<T>(string? SerializedObject)
-    {
-        var output = default(T);
-
-        if (!String.IsNullOrWhiteSpace(SerializedObject)) {
-            try {
-                var d = System.Text.Json.JsonSerializer.Deserialize<T>(SerializedObject, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                if (d != null) {
-                    output = d;
-                }
-            } catch { }
-        }
-
-        return output;
-    }
-
     public T? DeserializeObjectFromXmlOrJson<T>(string? SerializedObject)
     {
         var output = default(T);
@@ -1023,7 +907,7 @@ public partial class DataAccess
                     output = deserializedXML;
                 }
             } else {
-                var deserializedJson = DeserializeObject<T>(SerializedObject);
+                var deserializedJson = SharedTools.DeserializeObject<T>(SerializedObject);
                 if (deserializedJson != null) {
                     output = deserializedJson;
                 }
@@ -1130,22 +1014,6 @@ public partial class DataAccess
         return output;
     }
 
-    public string FormatStringAsGuid(string input)
-    {
-        string output = String.Empty;
-
-        if (!String.IsNullOrEmpty(input)) {
-            string guid = input;
-            if (guid.Length > 32) {
-                guid = input.Substring(0, 32);
-            }
-
-            output = guid.Substring(0, 8) + "-" + guid.Substring(8, 4) + "-" + guid.Substring(12, 4) + "-" + guid.Substring(16, 4) + "-" + guid.Substring(20);
-        }
-
-        return output;
-    }
-
     public string GenerateRandomCode(int Length)
     {
         string output = String.Empty;
@@ -1196,7 +1064,7 @@ public partial class DataAccess
         output.FixedReplyEmailAddress = FixedReplyEmailAddress;
         output.Languages = new List<DataObjects.Language>();
         output.LoggedIn = false;
-        output.PathToChromiumBrowser = ConfigurationHelper != null ? StringValue(ConfigurationHelper.PathToChromiumBrowser) : String.Empty;
+        output.PathToChromiumBrowser = ConfigurationHelper != null ? SharedTools.StringValue(ConfigurationHelper.PathToChromiumBrowser) : String.Empty;
         output.Plugins = GetPluginsWithoutCode();
         output.Released = Released;
         output.ServerReferences = ConfigurationHelper != null && ConfigurationHelper.ServerReferences != null ? ConfigurationHelper.ServerReferences : null;
@@ -1270,7 +1138,7 @@ public partial class DataAccess
             output.FixedReplyEmailAddress = FixedReplyEmailAddress;
             output.Languages = languages;
             output.LoggedIn = true;
-            output.PathToChromiumBrowser = ConfigurationHelper != null ? StringValue(ConfigurationHelper.PathToChromiumBrowser) : String.Empty;
+            output.PathToChromiumBrowser = ConfigurationHelper != null ? SharedTools.StringValue(ConfigurationHelper.PathToChromiumBrowser) : String.Empty;
             output.Plugins = GetPluginsWithoutCode();
             output.Released = Released;
             output.ServerReferences = ConfigurationHelper != null && ConfigurationHelper.ServerReferences != null ? ConfigurationHelper.ServerReferences : null;
@@ -1316,7 +1184,7 @@ public partial class DataAccess
             output.FixedReplyEmailAddress = FixedReplyEmailAddress;
             output.Languages = tenantLanguages;
             output.LoggedIn = false;
-            output.PathToChromiumBrowser = ConfigurationHelper != null ? StringValue(ConfigurationHelper.PathToChromiumBrowser) : String.Empty;
+            output.PathToChromiumBrowser = ConfigurationHelper != null ? SharedTools.StringValue(ConfigurationHelper.PathToChromiumBrowser) : String.Empty;
             output.Plugins = GetPluginsWithoutCode();
             output.Released = Released;
             output.ServerReferences = ConfigurationHelper != null && ConfigurationHelper.ServerReferences != null ? ConfigurationHelper.ServerReferences : null;
@@ -1405,7 +1273,7 @@ public partial class DataAccess
                 appointmentNotes.Add(new DataObjects.DeletedRecordItem { 
                     DeletedAt = item.DeletedAt.HasValue ? (DateTime)item.DeletedAt : DateTime.UtcNow,
                     DeletedBy = LastModifiedDisplayName(item.LastModifiedBy),
-                    Display = StringValue(item.Note),
+                    Display = SharedTools.StringValue(item.Note),
                     ItemId = item.AppointmentNoteId,
                 });
             }
@@ -1439,7 +1307,7 @@ public partial class DataAccess
                     DeletedAt = item.DeletedAt.HasValue ? (DateTime)item.DeletedAt : DateTime.UtcNow,
                     DeletedBy = LastModifiedDisplayName(item.LastModifiedBy),
                     // {{ModuleItemStart:Services}}
-                    Display = StringValue(item.Service.Description),
+                    Display = SharedTools.StringValue(item.Service.Description),
                     // {{ModuleItemEnd:Services}}
                     ItemId = item.AppointmentServiceId,
                 });
@@ -1457,7 +1325,7 @@ public partial class DataAccess
                 departmentGroups.Add(new DataObjects.DeletedRecordItem {
                     DeletedAt = item.DeletedAt.HasValue ? (DateTime)item.DeletedAt : DateTime.UtcNow,
                     DeletedBy = LastModifiedDisplayName(item.LastModifiedBy),
-                    Display = StringValue(item.DepartmentGroupName),
+                    Display = SharedTools.StringValue(item.DepartmentGroupName),
                     ItemId = item.DepartmentGroupId,
                 });
             }
@@ -1473,7 +1341,7 @@ public partial class DataAccess
                 departments.Add(new DataObjects.DeletedRecordItem {
                     DeletedAt = item.DeletedAt.HasValue ? (DateTime)item.DeletedAt : DateTime.UtcNow,
                     DeletedBy = LastModifiedDisplayName(item.LastModifiedBy),
-                    Display = StringValue(item.DepartmentName),
+                    Display = SharedTools.StringValue(item.DepartmentName),
                     ItemId = item.DepartmentId,
                 });
             }
@@ -1507,7 +1375,7 @@ public partial class DataAccess
                 fileStorage.Add(new DataObjects.DeletedRecordItem {
                     DeletedAt = item.DeletedAt.HasValue ? (DateTime)item.DeletedAt : DateTime.UtcNow,
                     DeletedBy = LastModifiedDisplayName(item.LastModifiedBy),
-                    Display = StringValue(item.FileName),
+                    Display = SharedTools.StringValue(item.FileName),
                     ItemId = item.FileId,
                 });
             }
@@ -1524,7 +1392,7 @@ public partial class DataAccess
                 locations.Add(new DataObjects.DeletedRecordItem {
                     DeletedAt = item.DeletedAt.HasValue ? (DateTime)item.DeletedAt : DateTime.UtcNow,
                     DeletedBy = LastModifiedDisplayName(item.LastModifiedBy),
-                    Display = StringValue(item.Name),
+                    Display = SharedTools.StringValue(item.Name),
                     ItemId = item.LocationId,
                 });
             }
@@ -1542,7 +1410,7 @@ public partial class DataAccess
                 services.Add(new DataObjects.DeletedRecordItem {
                     DeletedAt = item.DeletedAt.HasValue ? (DateTime)item.DeletedAt : DateTime.UtcNow,
                     DeletedBy = LastModifiedDisplayName(item.LastModifiedBy),
-                    Display = StringValue(item.Description),
+                    Display = SharedTools.StringValue(item.Description),
                     ItemId = item.ServiceId,
                 });
             }
@@ -1577,7 +1445,7 @@ public partial class DataAccess
                 userGroups.Add(new DataObjects.DeletedRecordItem {
                     DeletedAt = item.DeletedAt.HasValue ? (DateTime)item.DeletedAt : DateTime.UtcNow,
                     DeletedBy = LastModifiedDisplayName(item.LastModifiedBy),
-                    Display = StringValue(item.Name),
+                    Display = SharedTools.StringValue(item.Name),
                     ItemId = item.GroupId,
                 });
             }
@@ -1593,7 +1461,7 @@ public partial class DataAccess
                 users.Add(new DataObjects.DeletedRecordItem {
                     DeletedAt = item.DeletedAt.HasValue ? (DateTime)item.DeletedAt : DateTime.UtcNow,
                     DeletedBy = LastModifiedDisplayName(item.LastModifiedBy),
-                    Display = StringValue(item.FirstName + " " + item.LastName + (!String.IsNullOrWhiteSpace(item.Email) ? " (" + item.Email + ")": "")),
+                    Display = SharedTools.StringValue(item.FirstName + " " + item.LastName + (!String.IsNullOrWhiteSpace(item.Email) ? " (" + item.Email + ")": "")),
                     ItemId = item.UserId,
                 });
             }
@@ -1701,77 +1569,6 @@ public partial class DataAccess
         return output;
     }
 
-    public Guid GuidFromNumber(int number)
-    {
-        return GuidFromNumber((double)number);
-    }
-
-    public Guid GuidFromNumber(long number)
-    {
-        return GuidFromNumber((double)number);
-    }
-
-    public Guid GuidFromNumber(double number)
-    {
-        Guid output = Guid.Empty;
-
-        string guid = number.ToString().Replace(".", "").Replace("-", "").Replace("+", "").PadLeft(32, '0');
-        try {
-            output = new Guid(FormatStringAsGuid(guid));
-        } catch { }
-
-        return output;
-    }
-
-    public int GuidToInt(Guid? guid)
-    {
-        return GuidToNumber<int>(guid);
-    }
-
-    public T? GuidToNumber<T>(Guid? guid)
-    {
-        T? output = default(T);
-
-        if (guid.HasValue) {
-            var g = guid.Value.ToString().Replace("-", "");
-            if (!String.IsNullOrWhiteSpace(g)) {
-                try {
-                    if (typeof(T) == typeof(int)) {
-                        output = (T)(object)(Convert.ToInt32(g));
-                    } else if (typeof(T) == typeof(long)) {
-                        long l = 0;
-                        long.TryParse(g, out l);
-                        output = (T)(object)(l);
-                    } else if (typeof(T) == typeof(uint)) {
-                        uint u = 0;
-                        uint.TryParse(g, out u);
-                        output = (T)(object)(u);
-                    } else if (typeof(T) == typeof(ulong)) {
-                        ulong ul = 0;
-                        ulong.TryParse(g, out ul);
-                        output = (T)(object)(ul);
-                    } else if (typeof(T) == typeof(System.Numerics.BigInteger)) {
-                        System.Numerics.BigInteger bi = 0;
-                        System.Numerics.BigInteger.TryParse(g, out bi);
-                        output = (T)(object)(bi);
-                    }
-
-                } catch { }
-            }
-        }
-
-        if (output == null) {
-            output = (T)(object)(0);
-        }
-
-        return output;
-    }
-
-    public Guid GuidValue(Guid? guid)
-    {
-        return guid.HasValue ? (Guid)guid : Guid.Empty;
-    }
-
     public string HashPassword(string? password)
     {
         string output = String.Empty;
@@ -1851,49 +1648,9 @@ public partial class DataAccess
         }
     }
 
-    private string MaxStringLength(string? value, int maxLength)
-    {
-        string output = String.Empty;
-
-        if (!String.IsNullOrWhiteSpace(value)) {
-            output = value;
-            if (output.Length > maxLength) {
-                output = output.Substring(0, maxLength);
-            }
-        }
-
-        return output;
-    }
-
     public double NowFromUnixEpoch()
     {
         return (double)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-    }
-
-    public string NumbersOnly(string? input)
-    {
-        string output = String.Empty;
-
-        if (!String.IsNullOrWhiteSpace(input)) {
-            foreach (char c in input) {
-                switch (c) {
-                    case '0':
-                    case '1':
-                    case '2':
-                    case '3':
-                    case '4':
-                    case '5':
-                    case '6':
-                    case '7':
-                    case '8':
-                    case '9':
-                        output += c.ToString();
-                        break;
-                }
-            }
-        }
-
-        return output;
     }
 
     public List<string> MessageToListOfString(string message)
@@ -1957,45 +1714,6 @@ public partial class DataAccess
             try {
                 output += _httpRequest.Query[valueName].ToString();
             } catch { }
-        }
-
-        return output;
-    }
-
-    public List<string> RecurseException(Exception ex, bool ShowExceptionType = true)
-    {
-        List<string> output = new List<string>();
-
-        if (ex != null) {
-            if (!String.IsNullOrWhiteSpace(ex.Message)) {
-                if (ShowExceptionType) {
-                    output.Add(ex.GetType().ToString() + ": " + ex.Message);
-                } else {
-                    output.Add(ex.Message);
-                }
-            }
-
-            if (ex.InnerException != null) {
-                var inner = RecurseException(ex.InnerException, ShowExceptionType);
-                if (inner.Any()) {
-                    foreach (var message in inner) {
-                        output.Add(message);
-                    }
-                }
-            }
-        }
-
-        return output;
-    }
-
-    public string RecurseExceptionAsString(Exception ex, bool ShowExceptionType = true)
-    {
-        string output = String.Empty;
-
-        var exceptions = RecurseException(ex, ShowExceptionType);
-
-        if (exceptions.Any()) {
-            output = String.Join(" | ", exceptions);
         }
 
         return output;
@@ -2192,7 +1910,7 @@ public partial class DataAccess
             }
         } catch (Exception ex) {
             output.Messages.Add("Error Saving File " + FullPath + ":");
-            output.Messages.AddRange(RecurseException(ex));
+            output.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         return output;
@@ -2210,9 +1928,9 @@ public partial class DataAccess
             message.From = DefaultReplyToAddress;
         }
 
-        switch (StringValue(config.Type).ToUpper()) {
+        switch (SharedTools.StringValue(config.Type).ToUpper()) {
             case "GRAPH":
-                var graphConfig = DeserializeObject<DataObjects.MailServerConfigMicrosoftGraph>(config.Config);
+                var graphConfig = SharedTools.DeserializeObject<DataObjects.MailServerConfigMicrosoftGraph>(config.Config);
                 if (graphConfig != null) {
                     if (!String.IsNullOrWhiteSpace(graphConfig.ClientId) && !String.IsNullOrWhiteSpace(graphConfig.TenantId) && !String.IsNullOrWhiteSpace(graphConfig.ClientSecret)) {
                         var graph = new GraphClient(graphConfig.ClientId, graphConfig.TenantId, graphConfig.ClientSecret);
@@ -2236,7 +1954,7 @@ public partial class DataAccess
                 break;
 
             case "SMTP":
-                var smtpConfig = DeserializeObject<DataObjects.MailServerConfigSMTP>(config.Config);
+                var smtpConfig = SharedTools.DeserializeObject<DataObjects.MailServerConfigSMTP>(config.Config);
                 if (smtpConfig != null) {
                     output = SendEmailViaSMTP(message, smtpConfig);
                 } else {
@@ -2360,7 +2078,7 @@ public partial class DataAccess
             }
         } catch (Exception ex) {
             output.Messages.Add("Error Creating SmtpClient:");
-            output.Messages.AddRange(RecurseException(ex));
+            output.Messages.AddRange(SharedTools.RecurseException(ex));
             return output;
         }
 
@@ -2379,7 +2097,7 @@ public partial class DataAccess
                             s.Send(m);
                             output.Result = true;
                         } catch (Exception ex) {
-                            SendError = "Error Sending Email - " + RecurseExceptionAsString(ex);
+                            SendError = "Error Sending Email - " + SharedTools.RecurseExceptionAsString(ex);
                         }
                     }
                 }
@@ -2428,17 +2146,6 @@ public partial class DataAccess
                     }
                 }
             }
-        }
-
-        return output;
-    }
-
-    public string SerializeObject(object? Object)
-    {
-        string output = String.Empty;
-
-        if (Object != null) {
-            output += System.Text.Json.JsonSerializer.Serialize(Object);
         }
 
         return output;
@@ -2500,11 +2207,6 @@ public partial class DataAccess
         }
 
         return output;
-    }
-
-    public string StringValue(string? input)
-    {
-        return !String.IsNullOrEmpty(input) ? input : String.Empty;
     }
 
     public bool TokenAutoRenew {
@@ -2730,7 +2432,7 @@ public partial class DataAccess
                 output.Messages.Add("Missing Required Data Type");
             }
         } catch (Exception ex) {
-            output.Messages.Add("Error Undeleting '" + Type + "' " + RecordId.ToString() + " - " + RecurseExceptionAsString(ex));
+            output.Messages.Add("Error Undeleting '" + Type + "' " + RecordId.ToString() + " - " + SharedTools.RecurseExceptionAsString(ex));
         }
 
         return output;
@@ -2775,28 +2477,6 @@ public partial class DataAccess
             }
         } else {
             // This is being sent from the default reply to address, so no checks are needed.
-        }
-
-        return output;
-    }
-
-    public string UrlDecode(string? input)
-    {
-        string output = String.Empty;
-
-        if (!String.IsNullOrEmpty(input)) {
-            output = System.Net.WebUtility.UrlDecode(input);
-        }
-
-        return output;
-    }
-
-    public string UrlEncode(string? input)
-    {
-        string output = String.Empty;
-
-        if (!String.IsNullOrEmpty(input)) {
-            output = System.Net.WebUtility.UrlEncode(input);
         }
 
         return output;

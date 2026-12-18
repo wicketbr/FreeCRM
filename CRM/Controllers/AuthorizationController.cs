@@ -283,7 +283,7 @@ public class AuthorizationController : ControllerBase
                             string preferredUsername = String.Empty;
 
                             var authProviders = da.GetAuthenticationProviders();
-                            string openIdEmployeeIdClaim = da.StringValue(authProviders.OpenIdEmployeeIdClaim).ToLower();
+                            string openIdEmployeeIdClaim = CRM.SharedTools.StringValue(authProviders.OpenIdEmployeeIdClaim).ToLower();
                             if (String.IsNullOrWhiteSpace(openIdEmployeeIdClaim)) {
                                 openIdEmployeeIdClaim = "employeeid";
                             }

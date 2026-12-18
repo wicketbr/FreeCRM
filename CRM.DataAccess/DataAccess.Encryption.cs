@@ -127,7 +127,7 @@ public partial class DataAccess
             string decrypted = Decrypt(toDecrypt);
 
             if (!String.IsNullOrWhiteSpace(decrypted)) {
-                var decryptedObject = DeserializeObject<T>(decrypted);
+                var decryptedObject = SharedTools.DeserializeObject<T>(decrypted);
                 if (decryptedObject != null) {
                     output = decryptedObject;
                 }
@@ -157,7 +157,7 @@ public partial class DataAccess
         string output = String.Empty;
 
         if (o != null) {
-            string json = SerializeObject(o);
+            string json = SharedTools.SerializeObject(o);
 
             if (!String.IsNullOrWhiteSpace(json)) {
                 output = Encrypt(json);
@@ -249,7 +249,7 @@ public partial class DataAccess
             var settings = data.Settings.Where(x => x.SettingType != null && x.SettingType.ToLower() == "encryptedtext" && x.SettingText != null && x.SettingText != String.Empty);
             if (settings != null && settings.Any()) {
                 foreach (var rec in settings) {
-                    string currentValue = StringValue(rec.SettingText);
+                    string currentValue = SharedTools.StringValue(rec.SettingText);
                     if (!String.IsNullOrEmpty(currentValue)) {
                         string decrypted = encCurrent.Decrypt(currentValue);
                         rec.SettingText = encNew.Encrypt(decrypted);
@@ -262,7 +262,7 @@ public partial class DataAccess
             var users = data.Users.Where(x => x.Password != null && x.Password != String.Empty);
             if (users != null && users.Any()) {
                 foreach (var rec in users) {
-                    string currentValue = StringValue(rec.Password);
+                    string currentValue = SharedTools.StringValue(rec.Password);
                     if (!String.IsNullOrEmpty(currentValue)) {
                         string decrypted = encCurrent.Decrypt(currentValue);
                         rec.Password = encNew.Encrypt(decrypted);
@@ -278,7 +278,7 @@ public partial class DataAccess
             output.Result = true;
         } catch (Exception ex) {
             output.Messages.Add("Error Updating Encryption Key:");
-            output.Messages.AddRange(RecurseException(ex));
+            output.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         return output;

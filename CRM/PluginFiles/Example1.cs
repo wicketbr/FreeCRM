@@ -253,7 +253,7 @@ namespace ExamplePlugin
                                     value += fileName;
 
                                     if (bytes != null) {
-                                        value += " (" + da.BytesToFileSizeLabel(bytes.Length) + ")";
+                                        value += " (" + SharedTools.BytesToFileSizeLabel(bytes.Length) + ")";
                                     }
                                 }
                             } else if (promptValue.Values.Length == 1) {

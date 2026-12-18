@@ -27,7 +27,7 @@ public partial class DataAccess
         }
 
         var now = DateTime.UtcNow;
-        Guid tenantId = GuidValue(rec.TenantId);
+        Guid tenantId = SharedTools.GuidValue(rec.TenantId);
         var tenantSettings = GetTenantSettings(tenantId);
 
         if (ForceDeleteImmediately || tenantSettings.DeletePreference == DataObjects.DeletePreference.Immediate) {
@@ -49,7 +49,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Email Template " + EmailTemplateId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             try {
@@ -65,7 +65,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Email Template " + EmailTemplateId.ToString() + ":");
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -203,7 +203,7 @@ public partial class DataAccess
             }
         }
 
-        output.Name = MaxStringLength(output.Name, 300);
+        output.Name = SharedTools.MaxStringLength(output.Name, 300);
         rec.Name = output.Name;
         rec.Template = output.Template;
         rec.Enabled = output.Enabled;
@@ -241,7 +241,7 @@ public partial class DataAccess
             });
         } catch (Exception ex) {
             output.ActionResponse.Messages.Add("Error Saving Email Template " + output.EmailTemplateId.ToString() + ":");
-            output.ActionResponse.Messages.AddRange(RecurseException(ex));
+            output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         return output;
@@ -251,7 +251,7 @@ public partial class DataAccess
     {
         DataObjects.BooleanResponse output = new DataObjects.BooleanResponse();
 
-        var _details = DeserializeObject<DataObjects.EmailTemplateDetails>(template.Template);
+        var _details = SharedTools.DeserializeObject<DataObjects.EmailTemplateDetails>(template.Template);
         if (_details == null) {
             output.Messages.Add("Unable to Deserialize Template Details");
         } else {
@@ -260,7 +260,7 @@ public partial class DataAccess
 
             var email = UpdateEmailReplyAddress(template.TenantId, new DataObjects.EmailMessage {
                 From = !String.IsNullOrWhiteSpace(_details.From) ? _details.From : DefaultReplyToAddress,
-                To = new List<string> { StringValue(CurrentUser.Email) },
+                To = new List<string> { SharedTools.StringValue(CurrentUser.Email) },
                 Subject = subject,
                 Body = body,
             });
@@ -301,7 +301,7 @@ public partial class DataAccess
             Rate = 50,
         };
 
-        var _details = DeserializeObject<DataObjects.EmailTemplateDetails>(template.Template);
+        var _details = SharedTools.DeserializeObject<DataObjects.EmailTemplateDetails>(template.Template);
         if (_details == null) {
             output.Messages.Add("Unable to Deserialize Template Details");
         } else {
@@ -313,7 +313,7 @@ public partial class DataAccess
 
             var email = UpdateEmailReplyAddress(template.TenantId, new DataObjects.EmailMessage { 
                 From = !String.IsNullOrWhiteSpace(_details.From) ? _details.From : DefaultReplyToAddress,
-                To = new List<string> { StringValue(CurrentUser.Email) },
+                To = new List<string> { SharedTools.StringValue(CurrentUser.Email) },
                 Subject = subject,
                 Body = body,
             });

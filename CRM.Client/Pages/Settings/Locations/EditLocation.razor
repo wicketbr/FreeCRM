@@ -175,7 +175,7 @@
                 await Helpers.ValidateUrl(TenantCode);
             }
 
-            if (!_loadedData || Helpers.StringValue(Model.NavigationId) != Helpers.StringValue(id)) {
+            if (!_loadedData || SharedTools.StringValue(Model.NavigationId) != SharedTools.StringValue(id)) {
                 _loadedData = true;
                 await LoadLocation();
             }
@@ -306,7 +306,7 @@
                     break;
 
                 case "saved":
-                    var loc = Helpers.DeserializeObject<DataObjects.Location>(update.ObjectAsString);
+                    var loc = SharedTools.DeserializeObject<DataObjects.Location>(update.ObjectAsString);
                     if (loc != null) {
                         _location = loc;
                         StateHasChanged();

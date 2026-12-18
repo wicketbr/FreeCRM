@@ -153,7 +153,7 @@
 
     var result = data.ExecutePlugin(req);
 
-    var user = data.DeserializeObject<CRM.DataObjects.User>(data.SerializeObject(result.Objects?.FirstOrDefault()));
+    var user = CRM.SharedTools.DeserializeObject<CRM.DataObjects.User>(CRM.SharedTools.SerializeObject(result.Objects?.FirstOrDefault()));
 
     if (user != null && !String.IsNullOrWhiteSpace(user.Email)) {
         Guid userId = Guid.Empty;

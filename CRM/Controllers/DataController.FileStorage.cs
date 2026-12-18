@@ -145,9 +145,9 @@ public partial class DataController
         if (id != Guid.Empty && context != null) {
             DataObjects.FileStorage file = await da.GetFileStorage(id);
             if (file != null && file.ActionResponse != null && file.ActionResponse.Result) {
-                string extension = da.StringValue(file.Extension).Replace(".", "").ToLower();
+                string extension = SharedTools.StringValue(file.Extension).Replace(".", "").ToLower();
                 mimeType = Utilities.GetMimeType(extension);
-                filename = da.StringValue(file.FileName);
+                filename = SharedTools.StringValue(file.FileName);
                 fileContent = file.Value;
             }
         }
@@ -171,9 +171,9 @@ public partial class DataController
         if (id != Guid.Empty && context != null) {
             DataObjects.FileStorage file = await da.GetFileStorage(id, CurrentUser);
             if (file != null && file.ActionResponse != null && file.ActionResponse.Result) {
-                string extension = da.StringValue(file.Extension).Replace(".", "").ToLower();
+                string extension = SharedTools.StringValue(file.Extension).Replace(".", "").ToLower();
                 mimeType = Utilities.GetMimeType(extension);
-                filename = da.StringValue(file.FileName);
+                filename = SharedTools.StringValue(file.FileName);
                 fileContent = file.Value;
             }
         }

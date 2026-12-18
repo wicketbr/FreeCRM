@@ -170,7 +170,7 @@
                     break;
 
                 case "saved":
-                    var updatedFile = Helpers.DeserializeObject<DataObjects.FileStorage>(update.ObjectAsString);
+                    var updatedFile = SharedTools.DeserializeObject<DataObjects.FileStorage>(update.ObjectAsString);
                     if (updatedFile != null) {
                         file = updatedFile;
 

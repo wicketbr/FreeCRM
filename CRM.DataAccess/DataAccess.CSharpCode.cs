@@ -118,7 +118,7 @@ public partial class DataAccess
             }
         } catch (Exception ex) {
             // When an error is encountered the output object will be null, so create and return a new object.
-            Console.WriteLine("Exception: " + RecurseExceptionAsString(ex));
+            Console.WriteLine("Exception: " + SharedTools.RecurseExceptionAsString(ex));
         }
 
         return output;

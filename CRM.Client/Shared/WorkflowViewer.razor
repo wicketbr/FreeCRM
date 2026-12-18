@@ -595,7 +595,7 @@
         switch (update.UpdateType) {
             case DataObjects.SignalRUpdateType.Workflow:
                 // The workflows get reloaded by the main SignalR handler in the MainLayout, but we need to redraw them now.
-                var workflow = Helpers.DeserializeObject<DataObjects.Workflow>(update.ObjectAsString);
+                var workflow = SharedTools.DeserializeObject<DataObjects.Workflow>(update.ObjectAsString);
                 if (workflow != null && workflow.Type == "form" && workflow.ParentItemId == ParentItemId) {
                     await RenderWorkflowDiagramFromData();
                 }
@@ -606,7 +606,7 @@
                 await Helpers.ConsoleLog(update);
 
                 if (InDialog && update.ItemId == DataItemId) {
-                    var updatedData = Helpers.DeserializeObject<List<DataObjects.Workflow>>(update.ObjectAsString);
+                    var updatedData = SharedTools.DeserializeObject<List<DataObjects.Workflow>>(update.ObjectAsString);
                     if (updatedData != null) {
                         await Helpers.ConsoleLog(updatedData);
                         WorkflowData = updatedData;
@@ -639,7 +639,7 @@
                                 WorkflowData = new List<DataObjects.Workflow>();
                             }
 
-                            var wfItem = Helpers.DeserializeObject<DataObjects.WorkflowProcessing>(update.ObjectAsString);
+                            var wfItem = SharedTools.DeserializeObject<DataObjects.WorkflowProcessing>(update.ObjectAsString);
                             if (wfItem != null && wfItem.ParentItemId == ParentItemId) {
                                 DataObjects.Workflow? wfData = WorkflowData.FirstOrDefault(x => x.WorkflowId == wfItem.WorkflowId);
 

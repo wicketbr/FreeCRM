@@ -21,7 +21,7 @@ public partial class DataAccess
         }
 
         var now = DateTime.UtcNow;
-        Guid tenantId = GuidValue(rec.TenantId);
+        Guid tenantId = SharedTools.GuidValue(rec.TenantId);
         var tenantSettings = GetTenantSettings(tenantId);
 
         if (ForceDeleteImmediately || tenantSettings.DeletePreference == DataObjects.DeletePreference.Immediate) {
@@ -32,7 +32,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Tag " + TagId.ToString());
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         } else {
             try {
@@ -48,7 +48,7 @@ public partial class DataAccess
                 output.Result = true;
             } catch (Exception ex) {
                 output.Messages.Add("Error Deleting Tag " + TagId.ToString());
-                output.Messages.AddRange(RecurseException(ex));
+                output.Messages.AddRange(SharedTools.RecurseException(ex));
             }
         }
 
@@ -229,7 +229,7 @@ public partial class DataAccess
             }
         }
 
-        output.Name = MaxStringLength(output.Name, 200);
+        output.Name = SharedTools.MaxStringLength(output.Name, 200);
 
         rec.Name = output.Name;
         rec.Style = output.Style;
@@ -272,7 +272,7 @@ public partial class DataAccess
             });
         } catch (Exception ex) {
             output.ActionResponse.Messages.Add("Error Saving Tag " + output.TagId.ToString());
-            output.ActionResponse.Messages.AddRange(RecurseException(ex));
+            output.ActionResponse.Messages.AddRange(SharedTools.RecurseException(ex));
         }
 
         return output;

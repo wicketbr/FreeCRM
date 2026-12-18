@@ -28,7 +28,7 @@ public partial class DataAccess
         if (invoice.InvoiceItems.Any()) {
             foreach (var item in invoice.InvoiceItems) {
                 items.Add(new InvoiceOrderItem {
-                    Name = StringValue(item.Description),
+                    Name = SharedTools.StringValue(item.Description),
                     Price = item.Price,
                     Quantity = item.Quantity,
                 });
@@ -37,14 +37,14 @@ public partial class DataAccess
 
         var output = new InvoiceModel {
             Author = invoice.AddedBy,
-            Comments = StringValue(invoice.Notes),
+            Comments = SharedTools.StringValue(invoice.Notes),
             CustomerAddress = new InvoiceAddress {
-                CompanyName = StringValue(user.DisplayName),
-                Email = StringValue(user.Email),
-                Phone = StringValue(user.Phone),
+                CompanyName = SharedTools.StringValue(user.DisplayName),
+                Email = SharedTools.StringValue(user.Email),
+                Phone = SharedTools.StringValue(user.Phone),
             },
             DueDate = invoice.InvoiceDueDate.HasValue ? (DateTime)invoice.InvoiceDueDate : DateTime.UtcNow,
-            InvoiceNumber = StringValue(invoice.InvoiceNumber),
+            InvoiceNumber = SharedTools.StringValue(invoice.InvoiceNumber),
             IssueDate = invoice.InvoiceCreated.HasValue ? (DateTime)invoice.InvoiceCreated : DateTime.UtcNow,
             SellerAddress = new InvoiceAddress {
                 CompanyName = tenant != null ? tenant.Name : String.Empty,
@@ -52,7 +52,7 @@ public partial class DataAccess
             },
             // {{ModuleItemStart:Logo}}
             Logo = logo != null ? logo.Value : null,
-            LogoExtension = logo != null ? StringValue(logo.Extension) : String.Empty,
+            LogoExtension = logo != null ? SharedTools.StringValue(logo.Extension) : String.Empty,
             // {{ModuleItemEnd:Logo}}
             Items = items,
         };

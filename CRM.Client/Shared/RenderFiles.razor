@@ -5,7 +5,7 @@
     foreach (var file in _files) {
         string altText = Helpers.CleanFileName(file.FileName);
         string thumbnail = Helpers.FileThumbnail(file.Extension);
-        string title = Helpers.BytesToFileSizeLabel(file.Bytes) + " - " + file.FileName;
+        string title = SharedTools.BytesToFileSizeLabel(file.Bytes) + " - " + file.FileName;
         bool imageFile = Helpers.IsImage(file);
 
         <div class="@(OnClick != null ? "item-file item-file-clickable" : "item-file")" title="@title">
@@ -32,7 +32,7 @@
                 <div class="item-file-image @(OnClick != null ? "pointer" : "")">
                     @if (imageFile) {
                         if (file.Value != null) {
-                            string extension = Helpers.StringValue(file.Extension).Replace(".", "").ToLower();
+                            string extension = SharedTools.StringValue(file.Extension).Replace(".", "").ToLower();
                             string imageData = "data:image/" + extension + "; base64," + Convert.ToBase64String(file.Value);
 
                             <img src="@imageData" alt="@altText" />

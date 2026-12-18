@@ -110,7 +110,7 @@ public partial class DataAccess
 
                     // If the ShowInFilter option is checked then get the distinct values for this column
                     if (item.ShowInFilter && includeFilterOptions) {
-                        item.FilterOptions = await GetUDFLabelFilterOptions(TenantId, StringValue(item.Module), StringValue(item.udf));
+                        item.FilterOptions = await GetUDFLabelFilterOptions(TenantId, SharedTools.StringValue(item.Module), SharedTools.StringValue(item.udf));
                     }
                 }
             }
@@ -144,18 +144,18 @@ public partial class DataAccess
                     rec.LastModified = DateTime.UtcNow;
                 }
 
-                if (rec.Module != MaxStringLength(label.Module, 20)) {
-                    rec.Module = MaxStringLength(label.Module, 20);
+                if (rec.Module != SharedTools.MaxStringLength(label.Module, 20)) {
+                    rec.Module = SharedTools.MaxStringLength(label.Module, 20);
                     modified = true;
                 }
 
-                if (rec.UDF != MaxStringLength(label.udf, 10)) {
-                    rec.UDF = MaxStringLength(label.udf, 10);
+                if (rec.UDF != SharedTools.MaxStringLength(label.udf, 10)) {
+                    rec.UDF = SharedTools.MaxStringLength(label.udf, 10);
                     modified = true;
                 }
 
-                if (rec.Label != StringValue(label.Label)) {
-                    rec.Label = StringValue(label.Label);
+                if (rec.Label != SharedTools.StringValue(label.Label)) {
+                    rec.Label = SharedTools.StringValue(label.Label);
                     modified = true;
                 }
 
@@ -192,7 +192,7 @@ public partial class DataAccess
 
                 } catch (Exception ex) {
                     output.Messages.Add("Error Saving UDF Label " + label.Id.ToString());
-                    output.Messages.AddRange(RecurseException(ex));
+                    output.Messages.AddRange(SharedTools.RecurseException(ex));
                 }
             }
         }

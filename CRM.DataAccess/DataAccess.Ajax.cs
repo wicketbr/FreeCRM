@@ -16,7 +16,7 @@ public partial class DataAccess
         int Local = 0;
         var recs = data.Users.Where(x => x.TenantId == Lookup.TenantId && x.Enabled == true && x.Deleted != true);
 
-        string search = StringValue(Lookup.Search).ToLower();
+        string search = SharedTools.StringValue(Lookup.Search).ToLower();
 
         string LastName = String.Empty;
         string FirstName = String.Empty;
@@ -64,7 +64,7 @@ public partial class DataAccess
 
         if (recs != null && recs.Count() > 0) {
             foreach (var rec in recs) {
-                if (StringValue(rec.Username).ToLower() != "admin") {
+                if (SharedTools.StringValue(rec.Username).ToLower() != "admin") {
                     Local += 1;
                     if (Local < 26) {
                         string deptName = rec.Department != null && !String.IsNullOrEmpty(rec.Department.DepartmentName) ? rec.Department.DepartmentName : String.Empty;

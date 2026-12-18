@@ -175,7 +175,7 @@
                 await Helpers.ValidateUrl(TenantCode);
             }
 
-            if (!_loadedData || Helpers.StringValue(Model.NavigationId) != Helpers.StringValue(id)) {
+            if (!_loadedData || SharedTools.StringValue(Model.NavigationId) != SharedTools.StringValue(id)) {
                 _loadedData = true;
                 await LoadTag();
             }
@@ -353,7 +353,7 @@
                     break;
 
                 case "saved":
-                    var tag = Helpers.DeserializeObject<DataObjects.Tag>(update.ObjectAsString);
+                    var tag = SharedTools.DeserializeObject<DataObjects.Tag>(update.ObjectAsString);
                     if (tag != null) {
                         _tag = tag;
                         StateHasChanged();
